@@ -14,6 +14,10 @@ namespace Sistema.Models
         // Conta sem função ainda (aguardando o ADM liberar)
         public bool Pendente { get; set; }
 
+        // Novo (auditoria A1/A2): o e-mail da conta logada já foi confirmado. Na conta pendente, a tela convida a confirmar,
+        // porque o ADM só consegue liberar Vendedor (ou ADM) com o e-mail confirmado
+        public bool EmailConfirmado { get; set; }
+
         public string NomeUsuario { get; set; } = string.Empty;
 
         // Primeiro dia do mês exibido
