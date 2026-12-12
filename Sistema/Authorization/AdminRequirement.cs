@@ -1,7 +1,6 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Sistema.Data;
+// Alterado: o handler lê a situação da conta pelo SituacaoContaService (função + e-mail confirmado)
+using Sistema.Services;
 
 namespace Sistema.Authorization
 {
@@ -22,23 +21,25 @@ namespace Sistema.Authorization
         public const string Vendedor = "Vendedor";
         public const string Padrao = "Padrao";
         public const string SomenteVendedor = "SomenteVendedor";
+
+        // Novo (auditoria A1/A2): ADM e Vendedor só valem com o e-mail da conta confirmado
+        public static bool ExigeEmailConfirmado(int? funcaoId)
+        {
+            return funcaoId == FuncaoAdminId || funcaoId == FuncaoVendedorId;
+        }
     }
 
     public class AdminRequirement : IAuthorizationRequirement { }
 
-    // Consulta o banco a cada requisição, então mudar a função de alguém vale na hora
-    public class AdminHandler(ApplicationDbContext context) : AuthorizationHandler<AdminRequirement>
+    // Consulta o banco a cada requisição, então mudar a função de alguém vale na hora.
+    // Alterado (auditoria A1/A2): passa pelo SituacaoContaService, que também exige o e-mail confirmado do ADM
+    // e guarda a resposta da requisição (o menu checa várias políticas na mesma página)
+    public class AdminHandler(SituacaoContaService situacao) : AuthorizationHandler<AdminRequirement>
     {
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext authContext, AdminRequirement requirement)
         {
-            var userId = authContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(userId, out var appUserId))
-                return;
-
-            var ehAdmin = await context.Usuarios
-                .AnyAsync(u => u.AppUserId == appUserId && u.FuncaoId == Politicas.FuncaoAdminId);
-
-            if (ehAdmin)
+            var conta = await situacao.ObterAsync(authContext.User);
+            if (conta != null && conta.FuncaoLiberada(Politicas.FuncaoAdminId))
                 authContext.Succeed(requirement);
         }
     }

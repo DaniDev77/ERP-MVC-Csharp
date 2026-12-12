@@ -1,7 +1,6 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Sistema.Data;
+// Alterado: o handler lê a situação da conta pelo SituacaoContaService (função + e-mail confirmado)
+using Sistema.Services;
 
 namespace Sistema.Authorization
 {
@@ -11,21 +10,14 @@ namespace Sistema.Authorization
         public int[] FuncoesPermitidas { get; } = funcoesPermitidas;
     }
 
-    // Igual ao AdminHandler: consulta o banco a cada requisição
-    public class FuncaoHandler(ApplicationDbContext context) : AuthorizationHandler<FuncaoRequirement>
+    // Igual ao AdminHandler: consulta o banco a cada requisição.
+    // Alterado (auditoria A1/A2): ADM e Vendedor sem e-mail confirmado não passam (conta sem função também não)
+    public class FuncaoHandler(SituacaoContaService situacao) : AuthorizationHandler<FuncaoRequirement>
     {
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext authContext, FuncaoRequirement requirement)
         {
-            var userId = authContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(userId, out var appUserId))
-                return;
-
-            // Verifica se a função do usuário logado está entre as permitidas pela política
-            var permitido = await context.Usuarios
-                // Conta sem função (FuncaoId nulo, aguardando liberação) nunca passa
-                .AnyAsync(u => u.AppUserId == appUserId && u.FuncaoId.HasValue && requirement.FuncoesPermitidas.Contains(u.FuncaoId.Value));
-
-            if (permitido)
+            var conta = await situacao.ObterAsync(authContext.User);
+            if (conta != null && conta.FuncaoLiberada(requirement.FuncoesPermitidas))
                 authContext.Succeed(requirement);
         }
     }
