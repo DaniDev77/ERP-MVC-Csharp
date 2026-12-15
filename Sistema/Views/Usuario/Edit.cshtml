@@ -71,14 +71,26 @@
                             <span class="mono alert-texto">@contaEmail</span>
                         </div>
                     </div>
+                    @* Novo (auditoria A1, HF-016): ADM e Vendedor só funcionam com o e-mail da conta confirmado *@
+                    @if (ViewBag.ContaEmailConfirmado != true)
+                    {
+                        <div class="alert alert-warning mt-3 mb-0">
+                            @Html.Raw(Icones.Get("alerta"))
+                            <div>
+                                <strong>E-mail não confirmado</strong>
+                                <span class="alert-texto">Para ser ADM ou Vendedor, a pessoa precisa confirmar o e-mail da conta. Até lá, o acesso dessas funções fica pausado.</span>
+                            </div>
+                        </div>
+                    }
                 }
                 else
                 {
+                    @* Alterado (auditoria A1, HF-016): o vínculo só aceita conta com o e-mail confirmado *@
                     <div class="alert alert-warning">
                         @Html.Raw(Icones.Get("espera"))
                         <div>
                             <strong>Sem conta de acesso</strong>
-                            <span class="alert-texto">Esta pessoa ainda não consegue entrar. Peça para ela criar a conta e informe o e-mail dela abaixo.</span>
+                            <span class="alert-texto">Esta pessoa ainda não consegue entrar. Peça para ela criar a conta e confirmar o e-mail pelo link que recebe; depois informe o e-mail dela abaixo.</span>
                         </div>
                     </div>
                     <form asp-action="Vincular" method="post">

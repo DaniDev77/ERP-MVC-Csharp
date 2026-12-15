@@ -4,6 +4,21 @@
     ViewData["Title"] = "Usuários";
     var lista = Model.OrderBy(u => u.FuncaoId != null).ThenBy(u => u.Name).ToList();
     var aguardando = lista.Count(u => u.FuncaoId == null);
+    @* Novo (auditoria A1/A6, HF-016): solicitações de cadastro e a conta de acesso de cada usuário (e-mail + confirmação) *@
+    var solicitacoes = (int)(ViewBag.SolicitacoesPendentes ?? 0);
+    var contas = ViewBag.Contas as Dictionary<Guid, ContaAcesso> ?? new();
+}
+
+@if (solicitacoes > 0)
+{
+    @* Novo (HF-016): cadastros pedidos pelas próprias pessoas ficam numa lista à parte até o ADM aprovar *@
+    <div class="alert alert-warning mb-4" role="status">
+        @Html.Raw(Icones.Get("espera"))
+        <div>
+            <strong>@solicitacoes @(solicitacoes == 1 ? "solicitação de cadastro aguarda" : "solicitações de cadastro aguardam") você</strong>
+            <span class="alert-texto"><a asp-action="Solicitacoes">Ver solicitações</a> para aprovar com a função certa ou recusar.</span>
+        </div>
+    </div>
 }
 
 <partial name="_PageHeader" model='new PageHeader {
@@ -55,19 +70,29 @@
                 <tbody>
                     @foreach (var u in lista)
                     {
-                        <tr data-filtro="@(u.Name) @(u.Email) @(u.CPF)">
+                        @* Alterado (auditoria A6, HF-016): com conta vinculada, mostra o e-mail da CONTA (o de login), não o digitado no cadastro *@
+                        var conta = u.AppUserId is Guid id && contas.TryGetValue(id, out var c) ? c : null;
+                        var emailMostrado = conta?.Email ?? u.Email;
+                        <tr data-filtro="@(u.Name) @(emailMostrado) @(u.CPF)">
                             <td class="cell-head">
                                 <div class="cell-main">
                                     <span class="avatar" style="--h: @Visual.Matiz(u.Name)" aria-hidden="true">@Visual.Iniciais(u.Name)</span>
                                     <div>
                                         <a asp-action="Details" asp-route-usuarioid="@u.UsuarioId" class="cell-title">@u.Name</a>
-                                        <span class="cell-sub">@u.Email</span>
+                                        <span class="cell-sub">@emailMostrado</span>
                                     </div>
                                 </div>
                             </td>
                             <td data-label="Telefone" class="@(string.IsNullOrWhiteSpace(u.Phone) ? "text-3" : "")">@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
                             <td data-label="CPF" class="mono">@u.CPF</td>
-                            <td data-label="Função">@Html.Raw(Pilulas.Funcao(u.FuncaoId, u.Funcao?.Name))</td>
+                            <td data-label="Função">
+                                @Html.Raw(Pilulas.Funcao(u.FuncaoId, u.Funcao?.Name))
+                                @* Novo (HF-016): ADM/Vendedor com e-mail pendente está com o acesso pausado até confirmar *@
+                                @if (conta != null && !conta.EmailConfirmado && Sistema.Authorization.Politicas.ExigeEmailConfirmado(u.FuncaoId))
+                                {
+                                    <span class="pill pill-alerta">E-mail não confirmado</span>
+                                }
+                            </td>
                             <td class="acoes-col">
                                 <div class="row-actions">
                                     @if (u.FuncaoId == null)

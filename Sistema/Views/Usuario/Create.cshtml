@@ -38,11 +38,12 @@
             }
             else
             {
+                @* Alterado (HF-016): o envio vira uma solicitação que o ADM aprova; vendedor exige o e-mail confirmado *@
                 <div class="alert alert-info mb-0">
                     @Html.Raw(Icones.Get("espera"))
                     <div>
                         <strong>Sua função será definida por um administrador.</strong>
-                        <span class="alert-texto">Até lá você pode entrar, mas não consegue vender nem comprar.</span>
+                        <span class="alert-texto">Até ele aprovar, você pode entrar, mas não consegue vender nem comprar. Para trabalhar como vendedor, confirme o e-mail da sua conta.</span>
                     </div>
                 </div>
             }
@@ -58,6 +59,7 @@
         {
             <a asp-controller="Perfil" asp-action="Index" class="btn btn-secondary">Cancelar</a>
         }
-        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>@(admin ? "Cadastrar usuário" : "Enviar cadastro")</span></button>
+        @* Alterado (HF-016): para quem não é ADM, o botão envia uma solicitação *@
+        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>@(admin ? "Cadastrar usuário" : "Enviar solicitação")</span></button>
     </div>
 </form>

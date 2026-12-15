@@ -32,12 +32,26 @@
             <span asp-validation-for="Phone" class="text-danger"></span>
         </div>
         <div class="span-2">
-            <label asp-for="Email" class="form-label"></label>
-            <div class="input-icon">
-                @Html.Raw(Icones.Get("email"))
-                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="pessoa@empresa.com" />
-            </div>
-            <span asp-validation-for="Email" class="text-danger"></span>
+            @if (ViewBag.EmailDaConta is string emailDaConta)
+            {
+                @* Novo (auditoria A6, HF-016): no cadastro próprio o e-mail é o da conta de acesso. Só leitura e sem "name":
+                   o servidor ignora qualquer e-mail enviado e usa o da conta *@
+                <label class="form-label" for="emailDaConta">Email</label>
+                <div class="input-icon">
+                    @Html.Raw(Icones.Get("email"))
+                    <input id="emailDaConta" class="form-control" value="@emailDaConta" readonly aria-describedby="emailDaConta-dica" />
+                </div>
+                <span class="form-text" id="emailDaConta-dica">É o e-mail da sua conta de acesso. Para trocar, use "Dados da conta".</span>
+            }
+            else
+            {
+                <label asp-for="Email" class="form-label"></label>
+                <div class="input-icon">
+                    @Html.Raw(Icones.Get("email"))
+                    <input asp-for="Email" class="form-control" autocomplete="email" placeholder="pessoa@empresa.com" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            }
         </div>
     </div>
 </section>

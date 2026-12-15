@@ -1,0 +1,95 @@
+@model List<Sistema.Models.SolicitacaoPendente>
+
+@* Novo (auditoria A1/A6, HF-016): solicitações de cadastro aguardando o ADM. Visual provisório (padrões da lista de
+   usuários e da fila de pedidos); o acabamento fica com o frontend-senior.
+   Contratos: Aprovar e Recusar são forms irmãos (nunca aninhados), POST com anti-forgery, campos "solicitacaoId" e "funcaoId" *@
+@{
+    ViewData["Title"] = "Solicitações de cadastro";
+    var funcoes = ViewData["FuncaoId"] as SelectList;
+}
+
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Solicitações de cadastro",
+    Descricao = "Pessoas que criaram a conta e pediram cadastro. O e-mail mostrado é o da conta de acesso. ADM e Vendedor exigem o e-mail confirmado.",
+    VoltarTexto = "Usuários", VoltarUrl = Url.Action("Index") }' />
+
+<div class="ui-card table-card">
+    @if (!Model.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyState {
+            Imagem = "~/img/tudo-certo.svg", Titulo = "Nenhuma solicitação aguardando",
+            Texto = "Quando alguém criar a conta e enviar o cadastro, o pedido aparece aqui para você aprovar ou recusar.",
+            AcaoTexto = "Ver usuários", AcaoUrl = Url.Action("Index"), AcaoIcone = "usuarios" }' />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table-ui table-stack">
+                <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">CPF</th>
+                        <th scope="col">Enviada em</th>
+                        <th scope="col" class="acoes-col"><span class="visually-hidden">Ações</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td class="cell-head">
+                                <div class="cell-main">
+                                    <span class="avatar" style="--h: @Visual.Matiz(s.Name)" aria-hidden="true">@Visual.Iniciais(s.Name)</span>
+                                    <div>
+                                        <span class="cell-title">@s.Name</span>
+                                        @* E-mail da CONTA (AspNetUsers), nunca um digitado no formulário *@
+                                        <span class="cell-sub">@(s.EmailConta ?? "—")</span>
+                                        @if (s.EmailConfirmado)
+                                        {
+                                            <span class="pill pill-ok">E-mail confirmado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="pill pill-alerta">E-mail não confirmado</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Telefone">@s.Phone</td>
+                            <td data-label="CPF" class="mono">@s.CPF</td>
+                            <td data-label="Enviada em"><time datetime="@s.CriadaEm.ToString("yyyy-MM-ddTHH:mm")">@s.CriadaEm.ToString("dd/MM/yyyy 'às' HH:mm")</time></td>
+                            <td class="acoes-col">
+                                <div class="fila-acoes">
+                                    <form asp-action="AprovarSolicitacao" method="post">
+                                        <input type="hidden" name="solicitacaoId" value="@s.SolicitacaoCadastroId" />
+                                        <label class="visually-hidden" for="funcao-@s.SolicitacaoCadastroId">Função de @s.Name</label>
+                                        <select id="funcao-@s.SolicitacaoCadastroId" name="funcaoId" class="form-select" required>
+                                            <option value="">Escolha a função</option>
+                                            @foreach (var f in funcoes ?? Enumerable.Empty<SelectListItem>())
+                                            {
+                                                <option value="@f.Value">@Visual.NomeFuncao(f.Text)</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>Aprovar<span class="visually-hidden"> o cadastro de @s.Name</span></span></button>
+                                    </form>
+                                    <details class="confirmar">
+                                        <summary class="btn btn-outline-danger">
+                                            <span class="fechado">Recusar<span class="visually-hidden"> o cadastro de @s.Name</span></span>
+                                            <span class="aberto">Manter<span class="visually-hidden"> a solicitação de @s.Name</span></span>
+                                        </summary>
+                                        <form asp-action="RecusarSolicitacao" method="post" class="confirmar-painel">
+                                            <input type="hidden" name="solicitacaoId" value="@s.SolicitacaoCadastroId" />
+                                            <p class="form-text">A solicitação é apagada e nenhum cadastro é criado. A pessoa pode enviar outra depois.</p>
+                                            <button type="submit" class="btn btn-danger">@Html.Raw(Icones.Get("fechar"))<span>Recusar o cadastro de @s.Name</span></button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
