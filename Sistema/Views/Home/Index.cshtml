@@ -105,6 +105,18 @@ else if (Model.Pendente)
                     <h2 class="ui-card-title mb-2">Não precisa fazer nada agora</h2>
                     <p class="text-2">@(temCadastro ? "Seu cadastro foi enviado. Quando a função for definida, esta tela muda sozinha e o menu mostra as novas opções." : "Assim que você completar o cadastro, um administrador recebe seu pedido de liberação.")</p>
                     <a class="btn btn-secondary mt-2" asp-controller="Perfil" asp-action="Index">@Html.Raw(Icones.Get("perfil"))<span>Ver meu perfil</span></a>
+                    @* Novo (auditoria A1, HF-016): o ADM só libera Vendedor (ou ADM) com o e-mail da conta confirmado *@
+                    @if (!Model.EmailConfirmado)
+                    {
+                        <div class="alert alert-info mt-4 mb-0">
+                            @Html.Raw(Icones.Get("email"))
+                            <div>
+                                <strong>Vai trabalhar como vendedor?</strong>
+                                <span class="alert-texto">Confirme o e-mail da sua conta: sem isso, o administrador não consegue liberar essa função.
+                                    <a asp-area="Identity" asp-page="/Account/VerificarEmail">Confirmar e-mail</a></span>
+                            </div>
+                        </div>
+                    }
                 </div>
             </section>
         </div>
