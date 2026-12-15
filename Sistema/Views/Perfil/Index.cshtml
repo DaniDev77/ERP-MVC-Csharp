@@ -14,7 +14,17 @@
 @* Redesign B (Fase 2, HF-002): a descrição cita também a localização, que virou uma seção do perfil *@
 <partial name="_PageHeader" model='new PageHeader { Titulo = "Meu perfil", Descricao = "Seus dados de cadastro, o acesso à conta e a sua localização." }' />
 
-@if (Model == null)
+@if (Model == null && ViewBag.SolicitacaoPendente == true)
+{
+    @* Novo (auditoria A1/A6, HF-016): cadastro enviado, aguardando o ADM. O pedido fica numa solicitação, não num Usuario *@
+    <div class="ui-card confirm-card">
+        <partial name="_EmptyState" model='new EmptyState {
+            Imagem = "~/img/vazio-equipe.svg", Titulo = "Cadastro enviado",
+            Texto = "Sua solicitação aguarda um administrador. Quando ele aprovar e definir sua função, seus dados aparecem aqui.",
+            AcaoTexto = "Confirmar meu e-mail", AcaoUrl = Url.Page("/Account/VerificarEmail", new { area = "Identity" }), AcaoIcone = "email" }' />
+    </div>
+}
+else if (Model == null)
 {
     @* Conta criada, mas sem cadastro de usuário: o perfil convida a completar *@
     <div class="ui-card confirm-card">
