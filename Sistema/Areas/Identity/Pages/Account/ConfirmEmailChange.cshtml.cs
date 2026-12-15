@@ -10,8 +10,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Sistema.Data;
+// Novo: atributo PermiteEmailNaoConfirmado
+using Sistema.Authorization;
 namespace Sistema.Areas.Identity.Pages.Account;
 
+// Alterado (auditoria A1/A2): trocar o e-mail também confirma o novo; por isso o link só vale com a própria conta logada.
+// Antes, alguém podia pedir a troca da PRÓPRIA conta para o e-mail de outra pessoa e, se ela clicasse no link,
+// ficava com uma conta confirmada no e-mail dela. ADM e Vendedor com e-mail pendente podem abrir (corrigem o e-mail por aqui)
+[Authorize]
+[PermiteEmailNaoConfirmado]
 public class ConfirmEmailChangeModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
@@ -37,10 +44,12 @@ public class ConfirmEmailChangeModel : PageModel
             return RedirectToPage("/Index");
         }
 
-        var user = await _userManager.FindByIdAsync(userId);
-        if (user == null)
+        // Alterado: só a conta logada, e só se o link for dela (antes buscava qualquer conta pelo userId da URL)
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null || !string.Equals(user.Id, userId, StringComparison.OrdinalIgnoreCase))
         {
-            return NotFound($"Unable to load user with ID '{userId}'.");
+            StatusMessage = "Error: este link é de outra conta. Saia e entre com a conta que pediu a troca de e-mail.";
+            return Page();
         }
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));

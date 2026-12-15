@@ -1,0 +1,51 @@
+@page
+@model VerificarEmailModel
+@{
+    ViewData["Title"] = "Confirme seu e-mail";
+}
+
+@* Novo (auditoria A1/A2): tela "Confirme seu e-mail" (visual provisório, acabamento com o frontend-senior no HF-016).
+   Mensagens de envio chegam por TempData["Sucesso"]/["Erro"] (toasts do _Layout) *@
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Confirme seu e-mail",
+    Descricao = "Administradores e vendedores precisam ter o e-mail da conta confirmado." }' />
+
+<div class="ui-card">
+    <div class="ui-card-body">
+        @if (Model.EmailConfirmado)
+        {
+            <div class="alert alert-success mb-3" role="status">
+                @Html.Raw(Icones.Get("check"))
+                <div>
+                    <strong>E-mail confirmado</strong>
+                    <span class="mono alert-texto">@Model.Email</span>
+                </div>
+            </div>
+            <a class="btn btn-primary" href="~/">@Html.Raw(Icones.Get("inicio"))<span>Ir para o início</span></a>
+        }
+        else
+        {
+            @if (Model.AcessoPausado)
+            {
+                <div class="alert alert-warning mb-3" role="status">
+                    @Html.Raw(Icones.Get("espera"))
+                    <div>
+                        <strong>Seu acesso está pausado até você confirmar o e-mail.</strong>
+                        <span class="alert-texto">Assim que confirmar, as telas da sua função voltam a abrir.</span>
+                    </div>
+                </div>
+            }
+            <p>Vamos enviar um link de confirmação para <strong class="mono">@Model.Email</strong>.
+               Abra o link e, se o sistema pedir, entre com esta mesma conta: o link só vale para ela.</p>
+
+            <form method="post" asp-page-handler="Reenviar">
+                <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("email"))<span>Enviar link de confirmação</span></button>
+            </form>
+
+            <p class="mt-3 mb-0">
+                O e-mail está errado?
+                <a asp-page="/Account/Manage/Email">Trocar o e-mail da conta</a>
+            </p>
+        }
+    </div>
+</div>

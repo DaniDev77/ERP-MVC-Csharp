@@ -1,23 +1,13 @@
 @page
 @model RegisterConfirmationModel
 @{
-    ViewData["Title"] = "Register confirmation";
+    ViewData["Title"] = "Confirme seu e-mail";
 }
 
+@* Alterado (auditoria A3): a página não mostra mais o link de confirmação nem diz se a conta existe.
+   O texto é o mesmo para qualquer e-mail da URL *@
 <h1>@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
-    {
 <p>
-    This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
+    Se o e-mail informado tiver uma conta, enviamos para ele um link de confirmação. Abra o link e, se o sistema pedir,
+    entre com a mesma conta.
 </p>
-    }
-    else
-    {
-<p>
-        Please check your email to confirm your account.
-</p>
-    }
-}
-

@@ -1,8 +1,24 @@
 @page
 @model ConfirmEmailModel
 @{
-    ViewData["Title"] = "Confirm email";
+    ViewData["Title"] = "Confirmação de e-mail";
 }
 
 <h1>@ViewData["Title"]</h1>
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+@* Alterado (auditoria A1/A2): alerta próprio (verde no sucesso, vermelho no erro) e o caminho seguinte.
+   Antes usava o _StatusMessage, que só pinta de vermelho mensagens que começam com "Error" *@
+@if (Model.StatusMessage != null)
+{
+    <div class="alert alert-@(Model.Sucesso ? "success" : "danger") mb-4" role="@(Model.Sucesso ? "status" : "alert")">
+        @Html.Raw(Icones.Get(Model.Sucesso ? "check" : "alerta"))
+        <div>@Model.StatusMessage</div>
+    </div>
+}
+@if (Model.Sucesso)
+{
+    <a class="btn btn-primary" href="~/">@Html.Raw(Icones.Get("inicio"))<span>Ir para o início</span></a>
+}
+else
+{
+    <a class="btn btn-secondary" asp-page="./VerificarEmail">@Html.Raw(Icones.Get("email"))<span>Confirme seu e-mail</span></a>
+}

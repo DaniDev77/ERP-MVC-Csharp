@@ -9,9 +9,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Sistema.Data;
+// Novo: atributo PermiteEmailNaoConfirmado
+using Sistema.Authorization;
 
 namespace Sistema.Areas.Identity.Pages.Account;
 
+// Novo (auditoria A1/A2): sair continua possível com o e-mail pendente (senão o filtro levaria para "Confirme seu e-mail")
+[PermiteEmailNaoConfirmado]
 public class LogoutModel : PageModel
 {
     private readonly SignInManager<IdentityUser> _signInManager;

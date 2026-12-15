@@ -132,9 +132,11 @@ public class LoginModel : PageModel
                 var usuario = _context.Usuarios.FirstOrDefault(u => u.AppUserId == Guid.Parse(userId));
 
                 // Se o usuario nao completou o cadastro, redireciona para a pagina de cadastro Usuario/Create
+                // Alterado (auditoria A1/A2): se o login veio de um link (ex.: confirmação de e-mail aberta sem estar
+                // logado), volta para ele; antes quem não tinha cadastro sempre ia para Usuario/Create e o link se perdia
                 if (usuario == null)
                 {
-                    return LocalRedirect("~/Usuario/Create");
+                    return returnUrl == Url.Content("~/") ? LocalRedirect("~/Usuario/Create") : LocalRedirect(returnUrl);
                 }
 
                 _logger.LogInformation("User logged in.");

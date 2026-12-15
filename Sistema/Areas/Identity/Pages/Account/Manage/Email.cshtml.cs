@@ -12,23 +12,30 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Sistema.Data;
+// Novo: PermiteEmailNaoConfirmado e EmailContaService
+using Sistema.Authorization;
+using Sistema.Services;
 
 namespace Sistema.Areas.Identity.Pages.Account.Manage;
 
+// Alterado (auditoria A1/A2): ADM e Vendedor com e-mail pendente podem abrir esta página, para pedir o link
+// ou corrigir um e-mail digitado errado (a troca confirma o e-mail novo)
+[PermiteEmailNaoConfirmado]
 public class EmailModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
-    private readonly IEmailSender _emailSender;
+    // Alterado: os links saem pelo EmailContaService (envio real e endereço de Sistema:UrlPublica)
+    private readonly EmailContaService _emailConta;
 
     public EmailModel(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
-        IEmailSender emailSender)
+        EmailContaService emailConta)
     {
         _userManager = userManager;
         _signInManager = signInManager;
-        _emailSender = emailSender;
+        _emailConta = emailConta;
     }
 
     /// <summary>
@@ -118,17 +125,17 @@ public class EmailModel : PageModel
             var userId = await _userManager.GetUserIdAsync(user);
             var code = await _userManager.GenerateChangeEmailTokenAsync(user, Input.NewEmail);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var callbackUrl = Url.Page(
-                "/Account/ConfirmEmailChange",
-                pageHandler: null,
-                values: new { area = "Identity", userId = userId, email = Input.NewEmail, code = code },
-                protocol: Request.Scheme)!;
-            await _emailSender.SendEmailAsync(
+            // Alterado (auditoria A1/A2): link montado e enviado pelo EmailContaService; o link só vale com esta conta logada
+            var callbackUrl = _emailConta.MontarLink(HttpContext, "/Account/ConfirmEmailChange",
+                new { area = "Identity", userId = userId, email = Input.NewEmail, code = code });
+            var enviado = await _emailConta.EnviarAsync(
                 Input.NewEmail,
-                "Confirm your email",
-                $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                "Confirme o novo e-mail",
+                $"<p>Para trocar o e-mail da sua conta no Sistema para este endereço, abra o link abaixo.</p><p><a href=\"{HtmlEncoder.Default.Encode(callbackUrl)}\">Confirmar o novo e-mail</a></p><p>Se o sistema pedir, entre com a sua conta. Se não foi você, ignore este e-mail.</p>");
 
-            StatusMessage = "Confirmation link to change email sent. Please check your email.";
+            StatusMessage = enviado
+                ? "Enviamos um link de confirmação para o novo e-mail. O e-mail só muda depois que você abrir o link."
+                : "Error: não foi possível enviar o e-mail agora. Tente de novo em alguns minutos.";
             return RedirectToPage();
         }
 
@@ -150,21 +157,12 @@ public class EmailModel : PageModel
             return Page();
         }
 
-        var userId = await _userManager.GetUserIdAsync(user);
-        var email = await _userManager.GetEmailAsync(user);
-        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-        var callbackUrl = Url.Page(
-            "/Account/ConfirmEmail",
-            pageHandler: null,
-            values: new { area = "Identity", userId = userId, code = code },
-            protocol: Request.Scheme)!;
-        await _emailSender.SendEmailAsync(
-            email!,
-            "Confirm your email",
-            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+        // Alterado (auditoria A1/A2): o mesmo envio da tela "Confirme seu e-mail" (EmailContaService)
+        var enviado = await _emailConta.EnviarConfirmacaoAsync(user, HttpContext);
 
-        StatusMessage = "Verification email sent. Please check your email.";
+        StatusMessage = enviado
+            ? "Enviamos o link de confirmação. Confira a caixa de entrada (e o spam)."
+            : "Error: não foi possível enviar o e-mail agora. Tente de novo em alguns minutos.";
         return RedirectToPage();
     }
 }

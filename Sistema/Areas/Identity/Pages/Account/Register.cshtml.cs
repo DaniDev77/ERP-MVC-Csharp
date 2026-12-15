@@ -18,6 +18,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 //using Sistema.Data;
+// Novo: EmailContaService (link de confirmação)
+using Sistema.Services;
 
 namespace Sistema.Areas.Identity.Pages.Account;
 
@@ -28,21 +30,22 @@ public class RegisterModel : PageModel
     private readonly IUserStore<IdentityUser> _userStore;
     private readonly IUserEmailStore<IdentityUser> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
-    private readonly IEmailSender _emailSender;
+    // Alterado: o envio do link de confirmação passou para o EmailContaService (antes IEmailSender direto)
+    private readonly EmailContaService _emailConta;
 
     public RegisterModel(
         UserManager<IdentityUser> userManager,
         IUserStore<IdentityUser> userStore,
         SignInManager<IdentityUser> signInManager,
         ILogger<RegisterModel> logger,
-        IEmailSender emailSender)
+        EmailContaService emailConta)
     {
         _userManager = userManager;
         _userStore = userStore;
         _emailStore = GetEmailStore();
         _signInManager = signInManager;
         _logger = logger;
-        _emailSender = emailSender;
+        _emailConta = emailConta;
     }
 
     /// <summary>
@@ -124,17 +127,10 @@ public class RegisterModel : PageModel
             {
                 _logger.LogInformation("User created a new account with password.");
 
-                var userId = await _userManager.GetUserIdAsync(user);
-                var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                var callbackUrl = Url.Page(
-                    "/Account/ConfirmEmail",
-                    pageHandler: null,
-                    values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                    protocol: Request.Scheme)!;
-
-                await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                    $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                // Alterado (auditoria A1/A2): o link de confirmação sai pelo EmailContaService (envio real, texto em
+                // português, endereço de Sistema:UrlPublica). Se o envio falhar, a conta continua criada e a pessoa
+                // pede outro link na tela "Confirme seu e-mail"
+                await _emailConta.EnviarConfirmacaoAsync(user, HttpContext);
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)
                 {

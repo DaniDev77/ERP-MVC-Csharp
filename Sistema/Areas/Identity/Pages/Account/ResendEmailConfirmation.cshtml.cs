@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Sistema.Data;
+// Novo: EmailContaService (link de confirmação)
+using Sistema.Services;
 
 namespace Sistema.Areas.Identity.Pages.Account;
 
@@ -20,12 +22,13 @@ namespace Sistema.Areas.Identity.Pages.Account;
 public class ResendEmailConfirmationModel : PageModel
 {
     private readonly UserManager<IdentityUser> _userManager;
-    private readonly IEmailSender _emailSender;
+    // Alterado: o envio do link passou para o EmailContaService (antes IEmailSender direto)
+    private readonly EmailContaService _emailConta;
 
-    public ResendEmailConfirmationModel(UserManager<IdentityUser> userManager, IEmailSender emailSender)
+    public ResendEmailConfirmationModel(UserManager<IdentityUser> userManager, EmailContaService emailConta)
     {
         _userManager = userManager;
-        _emailSender = emailSender;
+        _emailConta = emailConta;
     }
 
     /// <summary>
@@ -61,27 +64,15 @@ public class ResendEmailConfirmationModel : PageModel
             return Page();
         }
 
+        // Alterado (auditoria A3): a resposta é a mesma exista a conta ou não, e o link sai só por e-mail
+        // (pelo EmailContaService). Conta já confirmada não recebe outro link
         var user = await _userManager.FindByEmailAsync(Input.Email);
-        if (user == null)
+        if (user != null && !user.EmailConfirmed)
         {
-            ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
-            return Page();
+            await _emailConta.EnviarConfirmacaoAsync(user, HttpContext);
         }
 
-        var userId = await _userManager.GetUserIdAsync(user);
-        var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-        var callbackUrl = Url.Page(
-            "/Account/ConfirmEmail",
-            pageHandler: null,
-            values: new { userId = userId, code = code },
-            protocol: Request.Scheme)!;
-        await _emailSender.SendEmailAsync(
-            Input.Email,
-            "Confirm your email",
-            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
-
-        ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+        ModelState.AddModelError(string.Empty, "Se este e-mail tiver uma conta não confirmada, enviamos um novo link. Abra o link e, se o sistema pedir, entre com a mesma conta.");
         return Page();
     }
 }
