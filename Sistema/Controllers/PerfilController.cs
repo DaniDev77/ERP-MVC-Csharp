@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+// Novo: id da conta logada (busca da solicitação de cadastro)
+using System.Security.Claims;
 // ExecuteUpdateAsync: apaga a localização das operações antigas (QA B2)
 using Microsoft.EntityFrameworkCore;
 using Sistema.Data;
@@ -19,6 +21,13 @@ public class PerfilController(UsuarioLogadoService usuarioLogado, MunicipioServi
         // Novo: dados do formulário de localização (com as cidades da UF já salva, para funcionar sem JavaScript)
         if (usuario != null)
             ViewBag.Localizacao = MontarLocalizacao(usuario.Uf, usuario.CodigoMunicipio, usuario, Url.Action(nameof(Index)));
+        // Novo (auditoria A1/A6): sem cadastro, mas com solicitação enviada: o perfil diz que ela aguarda o ADM
+        // (antes de existir a solicitação, o cadastro pendente já era um Usuario sem função)
+        else
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            ViewBag.SolicitacaoPendente = await context.SolicitacoesCadastro.AnyAsync(s => s.AppUserId == userId);
+        }
         return View(usuario);
     }
 

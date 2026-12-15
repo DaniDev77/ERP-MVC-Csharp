@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+// Novo: id da conta logada (busca da solicitação de cadastro)
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +14,8 @@ namespace Sistema.Controllers
 {
     // Alterado (lote B10, HF-015): entram a configuração (chave Sistema:MostrarVitrine) e o
     // VitrineService, que monta o catálogo público da home do visitante
-    public class HomeController(ApplicationDbContext context, UsuarioLogadoService usuarioLogado, IAuthorizationService authorization, IConfiguration configuration, VitrineService vitrine) : Controller
+    // Alterado (auditoria A1/A2): entra o SituacaoContaService (e-mail confirmado da conta, já lido pela autorização)
+    public class HomeController(ApplicationDbContext context, UsuarioLogadoService usuarioLogado, IAuthorizationService authorization, IConfiguration configuration, VitrineService vitrine, SituacaoContaService situacaoConta) : Controller
     {
         // Painel inicial: números do mês conforme a função de quem está logado
         // Novo (lote B10, RV2): a mesma URL "/" serve o catálogo público e o painel de quem entrou.
@@ -49,6 +52,18 @@ namespace Sistema.Controllers
             modelo.Pendente = !modelo.EhAdmin && !modelo.EhVendedor && !modelo.EhPadrao;
             // Vazio quando a conta ainda não tem cadastro: a tela oferece completá-lo
             modelo.NomeUsuario = usuario?.Name ?? "";
+            // Novo (auditoria A1/A6): sem Usuario, mas com solicitação enviada, o nome vem da solicitação; assim a tela
+            // marca "Cadastro com nome e CPF" como feito e mostra que falta o ADM liberar
+            if (usuario == null && modelo.Pendente)
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                modelo.NomeUsuario = await context.SolicitacoesCadastro
+                    .Where(s => s.AppUserId == userId)
+                    .Select(s => s.Name)
+                    .FirstOrDefaultAsync() ?? "";
+            }
+            // Novo: se o e-mail da conta já foi confirmado (vendedor e ADM só são liberados com ele confirmado)
+            modelo.EmailConfirmado = (await situacaoConta.ObterAsync(User))?.EmailConfirmado == true;
 
             if (modelo.EhAdmin)
             {
@@ -173,6 +188,8 @@ namespace Sistema.Controllers
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        // Novo (auditoria A1/A2): a página de erro abre mesmo para ADM/Vendedor com e-mail pendente
+        [PermiteEmailNaoConfirmado]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
