@@ -18,22 +18,27 @@
     <EmbeddedResource Include="Data\Ibge\municipios.json" LogicalName="Sistema.Data.Ibge.municipios.json" />
   </ItemGroup>
 
+  <!-- Alterado (2026-12-14): pacotes subidos para a última correção da linha atual, sem mudar o TargetFramework (continua net10.0).
+       Microsoft.* e System.Security.Cryptography.* foram de 10.0.14 para 10.0.16; CodeGeneration.Design de 10.0.2 para 10.0.3;
+       NuGet.Packaging e NuGet.Protocol de 7.9.0 para 7.9.1. Motivo: a 10.0.14 do Identity.EntityFrameworkCore tem uma
+       vulnerabilidade moderada (aviso NU1902, GHSA-47j5-f64q-w7xc) e a atualização do Visual Studio trouxe runtimes mais novos.
+       A versão 11.x que o NuGet também oferece é do .NET 11 e NÃO deve ser usada enquanto o projeto for net10.0 -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.14">
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
-    <PackageReference Include="NuGet.Packaging" Version="7.9.0" />
-    <PackageReference Include="NuGet.Protocol" Version="7.9.0" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.14" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.3" />
+    <PackageReference Include="NuGet.Packaging" Version="7.9.1" />
+    <PackageReference Include="NuGet.Protocol" Version="7.9.1" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
