@@ -19,6 +19,8 @@ namespace Sistema.Data
         public DbSet<CompraItem> CompraItens { get; set; }
         public DbSet<Venda> Vendas { get; set; }
         public DbSet<VendaItem> VendaItens { get; set; }
+        // Novo (auditoria A1/A6): pedidos de cadastro aguardando o ADM. O Usuario só nasce quando o ADM aprova
+        public DbSet<SolicitacaoCadastro> SolicitacoesCadastro { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -32,6 +34,11 @@ namespace Sistema.Data
             // Uma conta de login liga-se a no máximo um cadastro de usuário
             builder.Entity<Usuario>().HasIndex(u => u.AppUserId).IsUnique().HasFilter("[AppUserId] IS NOT NULL");
             // Configurações adicionais do modelo podem ser feitas aqui
+
+            // Novo (auditoria A1/A6): uma solicitação por conta de acesso; apagar a conta apaga a solicitação
+            builder.Entity<SolicitacaoCadastro>().ToTable("SolicitacaoCadastro");
+            builder.Entity<SolicitacaoCadastro>().HasOne(s => s.Conta).WithMany().HasForeignKey(s => s.AppUserId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<SolicitacaoCadastro>().HasIndex(s => s.AppUserId).IsUnique();
 
             // Produto: liga com Fornecedor e TipoProduto; Restrict impede apagar um fornecedor/tipo que ainda tenha produto
             builder.Entity<Produto>().ToTable("Produto");
