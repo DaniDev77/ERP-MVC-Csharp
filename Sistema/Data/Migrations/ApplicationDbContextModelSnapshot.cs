@@ -17,7 +17,7 @@ namespace Sistema.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -482,6 +482,45 @@ namespace Sistema.Data.Migrations
                     b.ToTable("Produto", (string)null);
                 });
 
+            modelBuilder.Entity("Sistema.Models.SolicitacaoCadastro", b =>
+                {
+                    b.Property<int>("SolicitacaoCadastroId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SolicitacaoCadastroId"));
+
+                    b.Property<string>("AppUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CPF")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CriadaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("SolicitacaoCadastroId");
+
+                    b.HasIndex("AppUserId")
+                        .IsUnique();
+
+                    b.ToTable("SolicitacaoCadastro", (string)null);
+                });
+
             modelBuilder.Entity("Sistema.Models.TipoProduto", b =>
                 {
                     b.Property<int>("TipoProdutoId")
@@ -784,6 +823,17 @@ namespace Sistema.Data.Migrations
                     b.Navigation("Fornecedor");
 
                     b.Navigation("TipoProduto");
+                });
+
+            modelBuilder.Entity("Sistema.Models.SolicitacaoCadastro", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Conta")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conta");
                 });
 
             modelBuilder.Entity("Sistema.Models.Usuario", b =>
