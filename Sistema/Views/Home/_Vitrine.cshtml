@@ -50,9 +50,37 @@
 }
 
 @* ===================================================================================================
+   BARRA DO TOPO — o menu fixo
+   Alterado (HF-018, menu fixo): o menu saiu de dentro da coluna da capa e virou a barra do topo da
+   página, que continua na tela ao rolar. Pedido do dono, a partir do retorno de um usuário: "o menu
+   não pode sumir conforme for descendo". Dentro da coluna da capa, o menu só podia rolar junto com
+   ela, porque sticky não passa do pai. Agora ele é filho direto do <body>, gruda no topo da página
+   inteira (position: sticky, no vitrine.css) e ganha o fundo escuro da capa, para continuar legível
+   sobre o catálogo. O <header> é o landmark "banner". Os links, a ordem, o "Criar conta" e o botão
+   de tema não mudaram.
+   =================================================================================================== *@
+<header class="v-barra">
+    @* Sem logo na barra: a marca gigante da capa continua sendo o logo. Quatro links e uma ação, na
+       ordem do HTML = ordem visual = ordem de Tab. O botão de tema fecha a linha *@
+    <nav class="v-topo" aria-label="Principal">
+        <a href="#catalogo">Produtos</a>
+        <a href="#sistema">O Sistema</a>
+        <a class="v-entrar" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
+        @* "Criar conta" é a ação única do topo. Quem cria conta pela loja cai como Pendente, e a
+           nota do bloco de acesso avisa isso com todas as letras *@
+        <a class="btn btn-primary v-criar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+        <button type="button" class="icon-btn v-tema" data-tema-alternar aria-pressed="false" aria-label="Usar tema escuro">
+            <span class="icone-lua">@Html.Raw(Icones.Get("lua"))</span>
+            <span class="icone-sol">@Html.Raw(Icones.Get("sol"))</span>
+        </button>
+    </nav>
+</header>
+
+@* ===================================================================================================
    CAPÍTULO 1 · CAPA — apresentação institucional
    Campo escuro inteiro (--vitrine-palco). Palco: a fachada da Casa Atlas, Rua da Carioca. A coluna
-   traz o acesso no topo, a frase do que isto é e a marca em tamanho de monumento (o h1 da página).
+   traz a frase do que isto é e a marca em tamanho de monumento (o h1 da página).
+   Alterado (HF-018): o acesso que abria a coluna subiu para a barra fixa do topo, logo acima.
    =================================================================================================== *@
 <section class="v-cap v-capa" aria-labelledby="capa-marca">
     @* O palco é sticky e fica 100svh: a foto não sai do lugar enquanto a coluna rola.
@@ -66,20 +94,8 @@
     </div>
 
     <div class="v-coluna v-capa-coluna">
-        @* Cabeçalho: sem logo no topo (a marca gigante embaixo é o logo). Quatro links e uma ação, na
-           ordem do HTML = ordem visual = ordem de Tab. O botão de tema fecha a linha *@
-        <nav class="v-topo" aria-label="Principal">
-            <a href="#catalogo">Produtos</a>
-            <a href="#sistema">O Sistema</a>
-            <a class="v-entrar" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
-            @* "Criar conta" é a ação única do topo. Quem cria conta pela loja cai como Pendente, e a
-               nota do bloco de acesso avisa isso com todas as letras *@
-            <a class="btn btn-primary v-criar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
-            <button type="button" class="icon-btn v-tema" data-tema-alternar aria-pressed="false" aria-label="Usar tema escuro">
-                <span class="icone-lua">@Html.Raw(Icones.Get("lua"))</span>
-                <span class="icone-sol">@Html.Raw(Icones.Get("sol"))</span>
-            </button>
-        </nav>
+        @* Alterado (HF-018, menu fixo): o <nav class="v-topo"> que ficava aqui subiu para o
+           <header class="v-barra"> do alto da página, para continuar na tela ao rolar *@
 
         @* A frase que diz o que isto é. Fica ACIMA da marca e aparece junto com ela: é o que responde
            "que lugar é este?" nos primeiros cinco segundos *@
