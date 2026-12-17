@@ -564,6 +564,28 @@ body.folha-venda-aberta { overflow: hidden; }
 /* Direção D (RD9): com o Recusar aberto, o Confirmar sai de cena (display:none, nem foco nem espaço). Só o form filho
    direto da .fila-acoes (o Confirmar); o form do Recusar está dentro do details. Sem :has(), os dois ficam visíveis (R6) */
 .fila-acoes:has(> details.confirmar[open]) > form { display: none; }
+/* Novo (HF-017, correção de layout em Usuário > Solicitações): a .fila-acoes também aparece DENTRO de tabela, na
+   td.acoes-col de Solicitações (é a única tela assim; a fila de Pedidos e as outras tabelas não casam com estes seletores).
+   A .acoes-col tem width:1% e nowrap, então a coluna encolhe até a largura mínima do conteúdo. Nessa conta o select
+   (width:100% do Bootstrap) vale 0px, mas o form (flex:none) não encolhe: ele passava ~55px da célula, o "Aprovar"
+   ficava cortado na borda do cartão em 1440 e 1920px e o .table-wrap ganhava uma rolagem lateral escondida.
+   Só da tabela de verdade para cima (>= 640px); abaixo disso a linha vira bloco (table-stack) e continua como era */
+@media (min-width: 640px) {
+  /* Sem o recuo de 48px (ele alinha ao avatar da fila de Pedidos, que a célula não tem); ações encostadas à direita */
+  .acoes-col .fila-acoes { justify-content: flex-end; margin-left: 0; }
+  /* Função e Aprovar na mesma linha (o form é uma unidade); o Recusar quebra para a linha de baixo, à direita */
+  .acoes-col .fila-acoes > form { display: flex; align-items: center; gap: 8px; }
+  /* Select na largura do próprio texto: assim a largura mínima da coluna passa a contar o select inteiro */
+  .acoes-col .fila-acoes .form-select { width: auto; }
+  /* Recusar aberto com uma linha só na tabela: o form some e a coluna encolheria até o "Manter". O painel garante
+     largura parecida com a do form fechado (a coluna não pula) */
+  .acoes-col .confirmar-painel { min-width: 18rem; }
+}
+/* Novo (HF-017): o painel do Recusar herdava o nowrap da .acoes-col; o texto e o botão "Recusar o cadastro de ..."
+   saíam do cartão (no desktop e no celular). Dentro da célula eles quebram linha, alinhados à esquerda */
+.acoes-col .confirmar-painel { white-space: normal; text-align: left; }
+/* Nomes longos: o botão do painel pode ter 2 linhas (o .btn tem nowrap e line-height 1) */
+.acoes-col .confirmar-painel .btn { white-space: normal; line-height: 1.25; padding-block: 8px; text-align: center; }
 /* Quem decidiu e quando; o motivo (HF-006) em bloco, inteiro e quebrando linha */
 .decisao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-left: 48px; font-size: var(--fs-sm); color: var(--muted); }
 .decisao p { margin: 0; }

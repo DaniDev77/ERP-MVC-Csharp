@@ -39,6 +39,30 @@
   --v-fs-mini: 0.8125rem;
 }
 
+/* Novo (HF-018, menu fixo): as medidas da barra fixa do topo (.v-barra). Ficam no :root, e não no
+   .vitrine (que é o <body>), porque o scroll-padding-top do <html> também usa. Este arquivo só é
+   carregado pelo _LayoutVitrine, então nada disto chega às telas do app.
+   --v-barra-h: a altura da barra (alvo de 44px + 6px em cima e embaixo; os mesmos 56px da topbar do
+   app). --v-barra-recuo: quanto a barra fixa ocupa do topo da tela. Ele é 0 enquanto a barra não
+   gruda (tela baixa, ver o bloco "A BARRA DO TOPO") e vale --v-barra-h quando ela gruda */
+:root {
+  --v-barra-h: 3.5rem;
+  --v-barra-recuo: 0px;
+}
+/* Novo (HF-018): no desktop a barra ganha um pouco mais de ar (64px) */
+@media (min-width: 1100px) { :root { --v-barra-h: 4rem; } }
+/* Novo (HF-018): abaixo de 360px os cinco itens não cabem numa linha e a barra quebra em duas.
+   A medida acompanha, para o recuo das âncoras e do foco continuar certo */
+@media (max-width: 359.98px) { :root { --v-barra-h: 6.5rem; } }
+/* Novo (HF-018): a barra só gruda com pelo menos 20rem (320px) de altura de tela. Abaixo disso
+   (zoom de 400%, celular deitado muito baixo) ela tomaria um terço da tela, e é melhor rolar junto.
+   O scroll-padding-top faz as âncoras (#catalogo, #sistema, o "pular para o conteúdo") e o foco do
+   teclado pararem ABAIXO da barra, e não escondidos atrás dela */
+@media (min-height: 20rem) {
+  :root { --v-barra-recuo: var(--v-barra-h); }
+  html { scroll-padding-top: var(--v-barra-recuo); }
+}
+
 /* ---------- Base da página ---------- */
 /* A página ocupa pelo menos a altura da tela e o rodapé fica colado embaixo */
 body.vitrine {
@@ -136,18 +160,23 @@ body.vitrine {
     grid-template-columns: var(--v-palco-larg) minmax(0, 1fr);
     align-items: start;
   }
+  /* Alterado (HF-018, menu fixo): o palco gruda logo ABAIXO da barra fixa do topo, e não mais no
+     topo da tela, e fica com a altura que sobra. Antes era top: 0 e height: 100svh, e a barra
+     cobriria o alto da foto */
   .v-palco {
     position: sticky;
-    top: 0;
-    height: 100svh;
+    top: var(--v-barra-recuo);
+    height: calc(100svh - var(--v-barra-recuo));
     z-index: 1;
     /* A foto é embutida: a mesma margem da página em cima, embaixo e à esquerda */
     padding: var(--v-margem) 0 var(--v-margem) var(--v-margem);
     background: none;
   }
   .v-palco-foto { border-radius: var(--r-card); background: var(--vitrine-palco-fundo); }
+  /* Alterado (HF-018): a coluna desconta a barra fixa, para cada capítulo continuar com uma tela
+     de altura (antes: min-height: 100svh, e a marca da capa descia para fora da primeira tela) */
   .v-coluna {
-    min-height: 100svh;
+    min-height: calc(100svh - var(--v-barra-recuo));
     padding-left: var(--v-vao);
     justify-content: center;
   }
@@ -168,21 +197,57 @@ body.vitrine {
   color: var(--vitrine-sobre-palco);
 }
 .v-capa .v-palco { background: none; }
-/* A coluna da capa é grade de quatro faixas: acesso no alto, a frase flutuando no meio da altura
-   (a faixa 1fr é que empurra), e a marca com a ação coladas no pé */
+/* A coluna da capa é grade de três faixas: a frase flutuando no meio da altura (a faixa 1fr é que
+   empurra), e a marca com a ação coladas no pé.
+   Alterado (HF-018, menu fixo): eram quatro faixas (auto 1fr auto auto), e a primeira era o acesso
+   (.v-topo), que subiu para a barra fixa do topo. Com ela fora, a frase passaria a cair na faixa
+   "auto" e a marca na "1fr", por isso a faixa do acesso saiu junto */
 .v-capa-coluna {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: 1fr auto auto;
   gap: 0;
   justify-items: start;
 }
-.v-capa-coluna > .v-topo { justify-self: stretch; }
 .v-capa-frase { align-self: center; margin-block: clamp(2.5rem, 7vh, 4.5rem); }
 
-/* O topo: quatro links e uma ação, encostados à direita. Sem barra, sem fundo, sem logo
-   (a marca gigante embaixo é o logo) */
+/* =========================================================================
+   A BARRA DO TOPO — o menu fixo
+   Novo (HF-018, menu fixo): o pedido do dono foi "o menu não pode sumir
+   conforme for descendo". Antes, o .v-topo ficava dentro da coluna da capa,
+   "sem barra, sem fundo", e rolava para fora da tela junto com ela. Agora
+   ele mora no <header class="v-barra">, filho direto do <body>, que gruda
+   no topo da página inteira.
+   Por que sticky e não fixed: a barra continua no fluxo da página. Se ela
+   quebrar em duas linhas (tela estreita, texto ampliado), o conteúdo desce
+   junto em vez de ficar escondido embaixo dela.
+   O fundo é o mesmo campo escuro da capa (--vitrine-palco). No alto da
+   página, a barra e a capa são uma superfície só, e a capa continua como
+   era. Mais embaixo, a barra fica legível sobre o catálogo claro. Os dois
+   temas vêm do token, e as cores do texto e do "Criar conta" já eram as
+   da capa (--vitrine-sobre-palco), com o contraste já conferido.
+   ========================================================================= */
+.v-barra {
+  /* Acima dos palcos (z-index 1) e das colunas (z-index 2) dos capítulos */
+  z-index: 30;
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: var(--v-barra-h);
+  padding: 6px var(--v-margem);
+  background: var(--vitrine-palco);
+  color: var(--vitrine-sobre-palco);
+}
+/* Gruda só com tela alta o bastante (o mesmo limite do --v-barra-recuo, no alto do arquivo) */
+@media (min-height: 20rem) {
+  .v-barra { position: sticky; top: 0; }
+}
+
+/* O topo: quatro links e uma ação, encostados à direita. Sem logo (a marca gigante da capa é o logo)
+   Alterado (HF-018): o fundo agora é da .v-barra, e o .v-topo ocupa a largura dela */
 .v-topo {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
@@ -197,12 +262,37 @@ body.vitrine {
 }
 /* "Criar conta" é o único botão do topo. O .btn do app tem 40px; aqui o alvo é 44px */
 .vitrine .v-criar { --btn-h: 44px; }
-.v-capa .v-criar { background: var(--vitrine-sobre-palco); border-color: var(--vitrine-sobre-palco); color: var(--vitrine-palco); }
+/* Alterado (HF-018): as quatro regras abaixo eram ".v-capa ..." e passam a ".v-barra ...", porque o
+   menu saiu da capa. As cores são as mesmas */
+.v-barra .v-criar { background: var(--vitrine-sobre-palco); border-color: var(--vitrine-sobre-palco); color: var(--vitrine-palco); }
 /* Hover do botão da capa no segundo tom do papel: sem cor escrita à mão, e funciona nos dois temas */
-.v-capa .v-criar:hover { background: var(--vitrine-sobre-palco-2); border-color: var(--vitrine-sobre-palco-2); }
+.v-barra .v-criar:hover { background: var(--vitrine-sobre-palco-2); border-color: var(--vitrine-sobre-palco-2); }
 .vitrine .v-tema { width: 44px; height: 44px; flex: none; }
-.v-capa .v-tema { color: var(--vitrine-sobre-palco); }
-.v-capa .v-tema:hover { background: var(--vitrine-palco-fundo); }
+.v-barra .v-tema { color: var(--vitrine-sobre-palco); }
+.v-barra .v-tema:hover { background: var(--vitrine-palco-fundo); }
+
+/* Novo (HF-018): no celular os cinco itens têm de caber numa linha só, para a barra fixa ficar
+   com 56px. Os itens se espalham pela largura com um vão mínimo, o texto vai para 14px (o tamanho
+   da interface do app) e o "Criar conta" fica mais estreito. Os alvos continuam com 44px de altura.
+   Medido em 390px: sobram uns 12px entre os itens */
+@media (max-width: 575.98px) {
+  .v-topo { justify-content: space-between; column-gap: 0.25rem; }
+  .v-topo a { font-size: var(--fs-ui); }
+  .v-topo .v-criar { padding-inline: 0.75rem; }
+}
+/* Novo (HF-018): entre 360 e 389px, com 14px, o vão entre os links caía para 4px, e "Produtos O
+   Sistema Entrar" lia como uma frase só. Com 13px (--fs-sm) e o botão um pouco mais estreito, o vão
+   volta a uns 10px em 360px */
+@media (max-width: 389.98px) {
+  .v-topo a { font-size: var(--fs-sm); }
+  .v-topo .v-criar { padding-inline: 0.625rem; }
+}
+/* Novo (HF-018): abaixo de 360px não cabe numa linha. A barra quebra em duas (6,5rem, ver o :root):
+   os links e o "Criar conta" na primeira, o botão de tema na segunda, os dois encostados à direita
+   como no desktop (com space-between, o botão de tema ficava sozinho à esquerda) */
+@media (max-width: 359.98px) {
+  .v-topo { justify-content: flex-end; column-gap: 0.75rem; }
+}
 
 /* A frase que diz o que isto é: o segundo degrau de tipo, curta, sem concorrer com a marca */
 .v-capa-frase {
@@ -585,7 +675,9 @@ html:not(.js) .v-busca { display: none; }
   }
 }
 
-/* Foco visível em tudo que se toca, sobre o campo escuro também */
+/* Foco visível em tudo que se toca, sobre o campo escuro também
+   Alterado (HF-018): entra a .v-barra, porque o menu saiu da .v-capa e continua sobre o campo escuro */
+.v-barra a:focus-visible, .v-barra button:focus-visible,
 .v-capa a:focus-visible, .v-capa button:focus-visible,
 .v-sistema a:focus-visible, .v-rodape a:focus-visible {
   outline: 2px solid var(--vitrine-sobre-palco);
