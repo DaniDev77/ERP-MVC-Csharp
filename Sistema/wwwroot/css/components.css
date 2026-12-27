@@ -212,6 +212,17 @@ textarea.form-control { min-height: 96px; }
 
 .form-text { margin-top: 6px; font-size: var(--fs-xs); color: var(--faint); display: block; }
 
+/* Novo (HF-019): texto fixo colado ao campo (o "@sistema.local" do login), no .input-group do Bootstrap. Corrigido: no
+   escuro ele ficava branco com letra quase branca (1,1:1); agora lê os tokens (6,4:1 no claro e 7,4:1 no escuro) */
+.input-group-text {
+  padding: 8px var(--s-3);
+  font-size: var(--fs-base);
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--input-line);
+  border-radius: var(--r-control);
+}
+
 /* Checkbox com borda de 3:1 */
 .form-check-input {
   width: 18px; height: 18px;
@@ -225,6 +236,34 @@ textarea.form-control { min-height: 96px; }
 /* Alterado (direção D): foco do checkbox no mesmo contorno azul dos campos */
 .form-check-input:focus { box-shadow: none; border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 2px; }
 .form-check-label { color: var(--muted); cursor: pointer; }
+
+/* Novo (HF-019): escolha entre poucas opções com explicação (função da pessoa da equipe). É um radio nativo dentro do
+   rótulo: a área toda é clicável, e as setas do teclado trocam a opção. Uma coluna no celular, duas a partir de 640px */
+.opcoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.opcoes > legend { float: none; margin-bottom: 8px; }
+.opcao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 10px;
+  padding: var(--s-3) 14px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--r-control);
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease);
+}
+.opcao:hover { border-color: var(--muted); }
+/* A escolhida ganha borda dupla em tinta; sem :has(), a marca do próprio radio continua dizendo qual é */
+.opcao:has(:checked) { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.opcao-nome { font-weight: 500; }
+.opcao-texto { grid-column: 2; font-size: var(--fs-sm); color: var(--muted); }
+/* Radio redondo; a marca é um anel do painel sobre o preenchido (a imagem branca do Bootstrap some no tema escuro) */
+.form-check-input[type="radio"] { margin: 2px 0 0; border-radius: 50%; }
+.form-check-input[type="radio"]:checked { background-image: none; box-shadow: inset 0 0 0 3px var(--surface); }
+@media (min-width: 640px) {
+  .opcoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .opcoes > legend, .opcoes > .text-danger { grid-column: 1 / -1; }
+}
 
 /* Validação: borda vermelha e mensagem com ícone (classes do jquery.validate e do Bootstrap) */
 .form-control.input-validation-error, .form-select.input-validation-error,
@@ -273,7 +312,8 @@ textarea.form-control { min-height: 96px; }
 .form-section-head h2 { font-size: var(--fs-md); font-weight: 500; display: flex; align-items: center; gap: var(--s-2); }
 /* Ícone do título da seção: pequeno e cinza */
 .form-section-head h2 svg { width: 16px; height: 16px; color: var(--faint); }
-.form-section-head p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-base); }
+/* Alterado (HF-019): um e-mail longo no texto da seção quebra linha em vez de passar da coluna */
+.form-section-head p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-base); overflow-wrap: anywhere; }
 @media (min-width: 992px) {
   .form-section { display: grid; grid-template-columns: 280px 1fr; gap: var(--s-8); }
   .form-section-head { margin-bottom: 0; padding-top: 6px; }
@@ -556,7 +596,9 @@ textarea.form-control { min-height: 96px; }
 .table-card .toolbar { padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--rule); }
 /* O cabeçalho e as linhas herdam o branco do painel; os cantos de baixo acompanham o raio */
 .table-card .table-wrap { border-radius: 0 0 var(--r-card) var(--r-card); }
-.table-wrap { width: 100%; overflow-x: auto; }
+/* Corrigido (HF-021): position:relative prende os textos .visually-hidden (absolutos) dentro da área que rola. Sem isso
+   eles escapavam da tabela e a página inteira ganhava rolagem lateral */
+.table-wrap { position: relative; width: 100%; overflow-x: auto; }
 /* Alterado (direção D): tabela em 14px (o corpo da página passou a 15px) */
 .table-ui { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; color: var(--text); font-size: var(--fs-ui); }
 /* Cabeçalho: 12px cinza, caixa normal, sem faixa; uma linha embaixo, a mais forte da tabela */
@@ -574,6 +616,9 @@ textarea.form-control { min-height: 96px; }
   white-space: nowrap;
   text-align: left;
 }
+/* Corrigido: entre 640 e 1099px o cabeçalho descia 56px e cobria a primeira linha. O .table-wrap rola por dentro, então o top
+   conta a partir dele, e não da barra do topo. No computador o --sticky-top já é 0: nada muda */
+.table-wrap thead th { top: 0; }
 /* Linhas de 1px um tom acima da folha; sem zebra */
 .table-ui tbody td {
   padding: 12px var(--s-4);
@@ -595,6 +640,16 @@ textarea.form-control { min-height: 96px; }
 .cell-main > div { min-width: 0; }
 .cell-title { display: block; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.cell-title:hover { color: var(--accent); }
+/* Corrigido (QA R2-04): em tabela, o nome quebra linha em qualquer largura. Antes ele não quebrava, e um nome comprido
+   empurrava os botões de todas as linhas para fora do cartão. O mínimo de 9rem evita partir nomes comuns ao meio.
+   Fora de tabela (estoque baixo do Início) continua numa linha só, com reticências */
+.table-ui .cell-title { min-width: 9rem; white-space: normal; overflow-wrap: anywhere; }
+/* Corrigido: ao lado de um nome longo, telefone e CPF quebravam em duas ou três linhas. O mínimo de 9.5rem cabe os dois numa
+   linha. É min-width, e não nowrap: um telefone fora do padrão ainda quebra, sem empurrar os botões para fora.
+   Só a partir de 1280px: abaixo disso a tabela não tem essa folga e passaria a rolar para o lado */
+@media (min-width: 1280px) {
+  .table-ui td[data-label="Telefone"], .table-ui td[data-label="CPF"] { min-width: 9.5rem; }
+}
 /* Alterado (HF-001, achado B5 do QA): a linha de apoio quebra em vez de cortar ou empurrar a tabela para o lado */
 .cell-sub { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
 /* Novo: quando a linha de apoio deve ficar numa linha só, com reticências */
@@ -614,7 +669,9 @@ a.cell-title:hover { color: var(--accent); }
   .table-ui.table-stack thead { display: none; }
   .table-ui.table-stack, .table-ui.table-stack tbody, .table-ui.table-stack tr, .table-ui.table-stack td { display: block; width: 100%; }
   .table-card:has(.table-stack) { background: transparent; border: 0; overflow: visible; margin-inline: 0; }
-  .table-ui.table-stack tbody { display: grid; gap: var(--s-3); }
+  /* Corrigido (HF-019 e HF-021): a coluna sem limite crescia com um nome longo e cortava os botões em 390px, em todas as
+     listas em pilha. Com minmax(0, 1fr) ela fica na largura da tela */
+  .table-ui.table-stack tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
   /* Bloco da linha com borda, sem sombra */
   .table-ui.table-stack tr {
     background: var(--surface);
@@ -665,6 +722,8 @@ a.cell-title:hover { color: var(--accent); }
   font-size: var(--fs-sm);
 }
 .alert > svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+/* Corrigido (QA R2-05): um e-mail longo quebra linha dentro do aviso, em vez de passar da caixa */
+.alert > div { min-width: 0; overflow-wrap: anywhere; }
 .alert strong { display: block; font-weight: 600; margin-bottom: 2px; }
 .alert-success { color: var(--pill-positive-ink); background: var(--pill-positive-bg); border-color: var(--pill-positive-line); }
 .alert-danger { color: var(--pill-negative-ink); background: var(--pill-negative-bg); border-color: var(--pill-negative-line); }
@@ -1032,14 +1091,17 @@ a.cell-title:hover { color: var(--accent); }
   border-radius: var(--r-card) var(--r-card) 0 0;
 }
 .object-header-texto { flex: 1; min-width: 200px; }
-.object-header h1, .object-header h2 { font-size: 18px; font-weight: 600; }
+.object-header h1, .object-header h2 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
 .object-header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); }
-.object-header-meta span { display: inline-flex; align-items: center; gap: 6px; }
-.object-header-meta svg { width: 14px; height: 14px; color: var(--faint); }
+/* Corrigido (QA R2-05): nome e e-mail longos quebram linha (vale também para a ficha e a exclusão) */
+.object-header-meta span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.object-header-meta svg { flex: none; width: 14px; height: 14px; color: var(--faint); }
 
 /* Card de exclusão: borda vermelha clara e a consequência escrita em destaque */
 .danger-card { border-color: var(--pill-negative-line); }
 .danger-card .object-header { background: transparent; }
+/* Novo (HF-021): aviso com a alternativa (desativar), alinhado à faixa vermelha */
+.danger-card > .alert-info { margin: var(--s-5) var(--s-5) 0; }
 .danger-zone {
   display: flex; gap: var(--s-3); align-items: flex-start;
   margin: var(--s-5); margin-bottom: 0;

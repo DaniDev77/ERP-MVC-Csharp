@@ -99,24 +99,15 @@
   --tema-sol: none;
   /* Linha entre o painel e o formulário nas telas de acesso (só aparece no escuro) */
   --auth-divisa: transparent;
-  /* Vitrine (home pública, v2): o "palco" — a metade fixa da tela com a foto de acervo — e o que
-     passa por cima dela. Alterado: os 4 tokens estavam ÓRFÃOS desde a Fase 8 (o palco verde-petróleo
-     tinha saído com o herói antigo) e voltam a ter consumidor, com valores novos: o palco deixa de ser
-     azul-petróleo e passa a ser o campo de tinta da direção D — a cor da página continua sendo só a
-     etiqueta amarela. Com isso eles saem da lista de limpeza da Fase 7.
-     Os 3 últimos são novos e ficam neste mesmo bloco, nos três blocos de tema */
+  /* Vitrine (home pública): o "palco" é o campo escuro da página ("O que o Sistema faz" e o rodapé), com os
+     dois tons de texto que passam por cima dele, e o filtro das fotos.
+     Alterado (home com as fotos novas, RF8): saíram --vitrine-palco-faixa, --vitrine-palco-fundo, --vitrine-cupom,
+     --vitrine-thumb-ink e --vitrine-thumb-bg, que ficaram sem uso com o fim da legenda sobre a foto, do cupom e
+     da miniatura com iniciais. Os quatro que ficaram existem nos três blocos de tema */
   --vitrine-palco: #1B1B18;
-  --vitrine-palco-faixa: rgba(10, 10, 9, .62);
-  --vitrine-palco-fundo: #262622;
   --vitrine-foto-filtro: none;
   --vitrine-sobre-palco: #F4F4F1;
   --vitrine-sobre-palco-2: #BDBDB6;
-  --vitrine-cupom: #FFFFFF;
-  /* Miniatura do produto na lista pública: a matiz do nome fica quase sem saturação, porque nesta
-     página a ÚNICA cor é a etiqueta amarela do preço — três quadradinhos coloridos roubavam o posto.
-     Mesmo par de saturação/luminosidade do --ident-ink e do --thumb-bg, só que neutro */
-  --vitrine-thumb-ink: 12% 30%;
-  --vitrine-thumb-bg: 10% 91%;
 
   /* ---------- Apelidos dos nomes antigos (mantidos até a limpeza da Fase 7) ---------- */
   --bg: var(--frame);
@@ -302,17 +293,14 @@
   --tema-lua: none;
   --tema-sol: block;
   --auth-divisa: var(--border);
-  /* Vitrine v2 no escuro: o palco fica MAIS escuro que o chão da página (#131312), para a capa e o
-     rodapé lerem como campo próprio; o filtro segura a foto clara, que sem ele estoura a tela */
+  /* Vitrine no escuro: o palco fica MAIS escuro que o chão da página (#131312), para o bloco do Sistema e o
+     rodapé lerem como campo próprio; o filtro segura a foto clara, que sem ele estoura a tela.
+     Alterado (home com as fotos novas): o filtro passa de 0.68 para 0.8, porque as fotos da mercearia já são
+     mais escuras que as de acervo */
   --vitrine-palco: #0B0B0A;
-  --vitrine-palco-faixa: rgba(0, 0, 0, .66);
-  --vitrine-palco-fundo: #1C1C1A;
-  --vitrine-foto-filtro: brightness(0.68);
+  --vitrine-foto-filtro: brightness(0.8);
   --vitrine-sobre-palco: #EDEDE8;
   --vitrine-sobre-palco-2: #B3B3AC;
-  --vitrine-cupom: #1C1C1A;
-  --vitrine-thumb-ink: 14% 80%;
-  --vitrine-thumb-bg: 8% 20%;
   --action-active: #CFCFC8;
   --surface-inverse: #242422;
   --on-inverse-2: #B3B3AC;
@@ -394,16 +382,12 @@
     --tema-lua: none;
     --tema-sol: block;
     --auth-divisa: var(--border);
-    /* Vitrine v2 no escuro (mesmos valores do bloco [data-theme="dark"], para quem não tem JS) */
+    /* Vitrine no escuro (mesmos valores do bloco [data-theme="dark"], para quem não tem JS).
+       Alterado (home com as fotos novas): filtro de 0.68 para 0.8 aqui também */
     --vitrine-palco: #0B0B0A;
-    --vitrine-palco-faixa: rgba(0, 0, 0, .66);
-    --vitrine-palco-fundo: #1C1C1A;
-    --vitrine-foto-filtro: brightness(0.68);
+    --vitrine-foto-filtro: brightness(0.8);
     --vitrine-sobre-palco: #EDEDE8;
     --vitrine-sobre-palco-2: #B3B3AC;
-    --vitrine-cupom: #1C1C1A;
-    --vitrine-thumb-ink: 14% 80%;
-    --vitrine-thumb-bg: 8% 20%;
     --action-active: #CFCFC8;
     --surface-inverse: #242422;
     --on-inverse-2: #B3B3AC;

@@ -368,6 +368,12 @@
 .auth-linha { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
 .auth-footer { margin-top: var(--s-6); text-align: center; color: var(--muted); }
 .auth-footer a { font-weight: 500; text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 3px; }
+/* Novo (HF-020): frase fixa para quem trabalha na loja (login, "esqueci a senha" e conta bloqueada) */
+.auth-nota { margin: var(--s-4) 0 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.auth-nota strong { color: var(--text); font-weight: 500; }
+/* Novo (HF-020): "Sair" abaixo do formulário no primeiro acesso, com alvo de 44px */
+.auth-saida { margin-top: var(--s-3); text-align: center; }
+.auth-saida .btn-texto { min-height: 44px; padding: 0 var(--s-4); }
 .auth-separador { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-6) 0; color: var(--muted); font-size: var(--fs-xs); }
 .auth-separador::before, .auth-separador::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .auth-lado-rodape { text-align: center; font-size: var(--fs-xs); color: var(--muted); }

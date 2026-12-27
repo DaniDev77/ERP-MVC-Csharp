@@ -1,22 +1,17 @@
 /* =========================================================================
    vitrine.css · Home pública (apresentação + catálogo + divulgação), só no _LayoutVitrine
-   Reescrito na v2 (docs/redesign/plano-home-publica-v2.md).
+   Reescrito na v3 (fotos novas da mercearia, demo aprovada pelo dono em 2026-12-27).
 
-   O QUE MUDOU: a v1 era uma TELA DE SISTEMA (uma lista e nada mais, ~190 linhas).
-   Por decisão do dono de 2026-11-13 a página volta a ser PÚBLICA, de apresentação,
-   e passa a valer regra de página de destino: foto grande, tipo em tamanho de
-   monumento, campos de cor inteiros e uma camada de movimento.
+   O QUE MUDOU: sai o "split stage" (três telas iguais, com uma foto de acervo fixa à esquerda) e
+   entra uma composição por capítulo. O motivo que liga a página é a etiqueta de preço amarela, que é
+   o logo do Sistema e aparece em branco nas quatro fotos: na capa ela recebe quantos produtos há à
+   venda, no catálogo ela traz o preço, e no cadastro ela cresce até virar o cartaz.
 
-   Direção "split stage": cada capítulo é uma grade de duas colunas — à esquerda o
-   PALCO (position: sticky, 100svh, uma foto de acervo), à direita a coluna que rola.
-   Quando o capítulo acaba, o palco do próximo assume. Isso é CSS puro: a página
-   inteira funciona sem JavaScript.
-
-   REGRAS QUE CONTINUAM: zero cor fora de token; nenhum [data-theme] aqui (tema é só
-   no tokens.css); nenhum gradiente; nenhuma sombra em coisa parada; nenhum filete de
-   1px decorativo (as bordas que existem estão dentro dos fragmentos [data-ui], que
-   são pedaços da interface real e seguem as regras do app).
+   REGRAS QUE CONTINUAM: zero cor fora de token; nenhum [data-theme] aqui (tema é só no tokens.css);
+   nenhum gradiente; nenhuma sombra em coisa parada; nada depende de JavaScript para aparecer.
    UMA margem de página só (--v-margem), dos dois lados, em todos os blocos.
+   Pontos de quebra: 700px (duas colunas simples), 960px (a lista de produtos em duas colunas) e 1100px (o
+   mesmo ponto da casca do app). O 699.98px também está nos <source> do _Vitrine.cshtml: mudar um, mudar o outro.
    ========================================================================= */
 
 /* ---------- Tokens da vitrine (apontam para os tokens do app) ---------- */
@@ -25,46 +20,42 @@
   --v-folha: var(--surface);
   --v-tinta: var(--text);
   --v-tinta-2: var(--muted);
-  /* A margem da página: a MESMA dos dois lados, em todos os blocos (o medidor compara) */
   --v-margem: clamp(1rem, 2.2vw, 2rem);
-  /* O vão entre o palco e a coluna que lê */
-  --v-vao: clamp(1.25rem, 3.2vw, 3.5rem);
-  /* Largura do palco no desktop (a direção pede 45/55 ou 50/50) */
-  --v-palco-larg: 46%;
-  /* Cinco degraus de tipo e nada mais: monumento, display, frase, corpo, mini */
-  --v-fs-monumento: clamp(3.25rem, 13.5vw, 13rem);
-  --v-fs-display: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
-  --v-fs-frase: clamp(1.25rem, 1.05rem + 0.8vw, 1.5rem);
+  /* Degraus de tipo: capa, faixa (título na largura toda), título, frase, corpo e mini */
+  --v-fs-capa: clamp(2.75rem, 15.2vw, 7.25rem);
+  --v-fs-faixa: clamp(2rem, 11vw, 7rem);
+  --v-fs-titulo: clamp(1.9rem, 10.2vw, 3.75rem);
+  --v-fs-frase: clamp(1.375rem, 1.1rem + 1.3vw, 1.75rem);
   --v-fs-corpo: 1.0625rem;
-  --v-fs-mini: 0.8125rem;
+  --v-fs-mini: 0.875rem;
+  /* Distância entre capítulos */
+  --v-ar: clamp(4.5rem, 10vw, 9rem);
+}
+@media (min-width: 1100px) {
+  .vitrine {
+    --v-fs-capa: clamp(5rem, 7.9vw, 9.5rem);
+    --v-fs-faixa: clamp(4.5rem, 6.7vw, 8rem);
+    --v-fs-titulo: clamp(2.75rem, 4.1vw, 4.75rem);
+    --v-fs-frase: clamp(1.4375rem, 2.08vw, 2.25rem);
+  }
 }
 
-/* Novo (HF-018, menu fixo): as medidas da barra fixa do topo (.v-barra). Ficam no :root, e não no
-   .vitrine (que é o <body>), porque o scroll-padding-top do <html> também usa. Este arquivo só é
-   carregado pelo _LayoutVitrine, então nada disto chega às telas do app.
-   --v-barra-h: a altura da barra (alvo de 44px + 6px em cima e embaixo; os mesmos 56px da topbar do
-   app). --v-barra-recuo: quanto a barra fixa ocupa do topo da tela. Ele é 0 enquanto a barra não
-   gruda (tela baixa, ver o bloco "A BARRA DO TOPO") e vale --v-barra-h quando ela gruda */
+/* HF-018 (menu fixo): as medidas da barra do topo. Ficam no :root, e não no .vitrine (que é o <body>),
+   porque o scroll-padding-top do <html> também usa. --v-barra-recuo é 0 enquanto a barra não gruda */
 :root {
   --v-barra-h: 3.5rem;
   --v-barra-recuo: 0px;
 }
-/* Novo (HF-018): no desktop a barra ganha um pouco mais de ar (64px) */
 @media (min-width: 1100px) { :root { --v-barra-h: 4rem; } }
-/* Novo (HF-018): abaixo de 360px os cinco itens não cabem numa linha e a barra quebra em duas.
-   A medida acompanha, para o recuo das âncoras e do foco continuar certo */
+/* HF-018: abaixo de 360px os itens não cabem numa linha e a barra quebra em duas */
 @media (max-width: 359.98px) { :root { --v-barra-h: 6.5rem; } }
-/* Novo (HF-018): a barra só gruda com pelo menos 20rem (320px) de altura de tela. Abaixo disso
-   (zoom de 400%, celular deitado muito baixo) ela tomaria um terço da tela, e é melhor rolar junto.
-   O scroll-padding-top faz as âncoras (#catalogo, #sistema, o "pular para o conteúdo") e o foco do
-   teclado pararem ABAIXO da barra, e não escondidos atrás dela */
+/* HF-018: a barra só gruda com pelo menos 20rem de altura de tela; as âncoras e o foco param abaixo dela */
 @media (min-height: 20rem) {
   :root { --v-barra-recuo: var(--v-barra-h); }
   html { scroll-padding-top: var(--v-barra-recuo); }
 }
 
 /* ---------- Base da página ---------- */
-/* A página ocupa pelo menos a altura da tela e o rodapé fica colado embaixo */
 body.vitrine {
   display: flex;
   flex-direction: column;
@@ -73,614 +64,361 @@ body.vitrine {
   line-height: 1.55;
   color: var(--v-tinta);
   background: var(--v-chao);
-  /* Os capítulos sangram até a borda; nada pode empurrar a página para o lado */
+  /* As fotos encostam na borda; nada pode empurrar a página para o lado */
   overflow-x: clip;
 }
 .vitrine main { flex: 1 0 auto; }
 /* O <main> tem tabindex="-1" (alvo do skip-link): o foco programático não desenha anel */
 .vitrine main:focus { outline: none; }
-.vitrine p { text-wrap: pretty; }
-.vitrine h1, .vitrine h2, .vitrine h3 { text-wrap: balance; }
+/* :where não soma força: qualquer classe da página vence esta zeragem sem precisar de !important */
+:where(.vitrine) p { margin: 0; text-wrap: pretty; }
+:where(.vitrine) h1, :where(.vitrine) h2, :where(.vitrine) h3 { margin: 0; text-wrap: balance; }
+:where(.vitrine) figure { margin: 0; }
+/* No tema escuro a foto clara estoura a tela: o filtro vem do token, por tema */
+.v-foto { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--vitrine-foto-filtro); }
+/* Título de bloco: um tamanho só, menos na faixa do balcão */
+.v-titulo { font-size: var(--v-fs-titulo); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
 
-/* Largura dos blocos que NÃO têm palco (acesso e miolo do rodapé) */
-.v-largura {
-  width: 100%;
-  max-width: 110rem;
-  margin-inline: auto;
-  padding-inline: var(--v-margem);
-}
-
-/* Links de texto: tinta cheia, sublinhado que aparece no hover (e feedback no toque) */
-.v-entrar, .v-topo a, .v-rodape a, .v-creditos a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.3em;
-  text-decoration-thickness: 0.07em;
-  transition: text-decoration-color var(--t-base) var(--ease), opacity var(--t-base) var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .v-entrar:hover, .v-topo a:hover, .v-rodape a:hover, .v-creditos a:hover { text-decoration-color: currentColor; }
+/* Ações: a pílula é o .btn do app, com 48px; o link de texto tem sublinhado sempre visível */
+.vitrine .v-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.125rem; }
+.vitrine .v-acoes .btn { --btn-h: 48px; padding-inline: 1.25rem; font-size: 1rem; }
+.vitrine .v-acoes .btn svg { width: 18px; height: 18px; transition: translate var(--t-base) var(--ease); }
+.v-elo {
+  display: inline-flex; align-items: center; min-height: 48px;
+  color: inherit; font-size: 1rem; font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.32em;
 }
 .vitrine a:active { opacity: .72; }
-
-/* =========================================================================
-   O CAPÍTULO: a grade de duas colunas com o palco fixo
-   ========================================================================= */
-.v-cap { position: relative; }
-
-/* O palco: a coluna da foto. No desktop ele gruda no topo e fica uma tela inteira */
-.v-palco { position: relative; background: var(--vitrine-palco-fundo); }
-.v-palco-foto { position: relative; margin: 0; height: 100%; overflow: hidden; }
-.v-palco-foto img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* No tema escuro a foto clara estoura a tela: o filtro vem do token, por tema */
-  filter: var(--vitrine-foto-filtro);
-}
-/* A legenda da foto: o que a imagem é, em cima do véu, no pé do palco */
-.v-palco-foto figcaption {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 2rem 1.25rem 1.125rem;
-  background: var(--vitrine-palco-faixa);
-  color: var(--vitrine-sobre-palco);
-  font-size: var(--v-fs-mini);
-  line-height: 1.4;
-}
-/* Véu da capa: cobre a foto INTEIRA, com pouca opacidade. Antes era uma faixa de 34% no pé, e a
-   borda reta da faixa cortava a fotografia ao meio — lia como defeito, não como recurso. Uniforme,
-   ele só assenta a foto no campo escuro e segura o contraste onde a marca gigante cruza o canto */
-.v-palco-foto-veu::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--vitrine-palco);
-  opacity: .22;
-  pointer-events: none;
-}
-/* A legenda fica acima do véu e mantém a própria faixa, senão some dentro da foto */
-.v-palco-foto figcaption { z-index: 1; }
-
-/* A coluna que rola. O padding da DIREITA é a margem da página; o da esquerda é o vão
-   em relação ao palco. Assim as duas margens da página ficam iguais */
-.v-coluna {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(2.5rem, 6vh, 5rem) var(--v-margem) clamp(2.5rem, 6vh, 5rem) 0;
-}
-
-@media (min-width: 1100px) {
-  .v-cap {
-    display: grid;
-    grid-template-columns: var(--v-palco-larg) minmax(0, 1fr);
-    align-items: start;
-  }
-  /* Alterado (HF-018, menu fixo): o palco gruda logo ABAIXO da barra fixa do topo, e não mais no
-     topo da tela, e fica com a altura que sobra. Antes era top: 0 e height: 100svh, e a barra
-     cobriria o alto da foto */
-  .v-palco {
-    position: sticky;
-    top: var(--v-barra-recuo);
-    height: calc(100svh - var(--v-barra-recuo));
-    z-index: 1;
-    /* A foto é embutida: a mesma margem da página em cima, embaixo e à esquerda */
-    padding: var(--v-margem) 0 var(--v-margem) var(--v-margem);
-    background: none;
-  }
-  .v-palco-foto { border-radius: var(--r-card); background: var(--vitrine-palco-fundo); }
-  /* Alterado (HF-018): a coluna desconta a barra fixa, para cada capítulo continuar com uma tela
-     de altura (antes: min-height: 100svh, e a marca da capa descia para fora da primeira tela) */
-  .v-coluna {
-    min-height: calc(100svh - var(--v-barra-recuo));
-    padding-left: var(--v-vao);
-    justify-content: center;
-  }
-}
-
-/* No celular e no tablet o palco vira uma faixa de imagem no alto do capítulo */
-@media (max-width: 1099.98px) {
-  .v-palco { padding: var(--v-margem) var(--v-margem) 0; }
-  .v-palco-foto { height: 46svh; min-height: 15rem; border-radius: var(--r-card); }
-  .v-coluna { padding-inline: var(--v-margem); }
+@media (min-width: 700px) { .vitrine .v-acoes { column-gap: 1.625rem; } }
+@media (hover: hover) and (pointer: fine) {
+  .vitrine .v-acoes .btn:hover svg { translate: 4px 0; }
+  .v-elo:hover { color: inherit; text-decoration-thickness: 2px; }
 }
 
 /* =========================================================================
-   CAPÍTULO 1 · CAPA
-   ========================================================================= */
-.v-capa {
-  background: var(--vitrine-palco);
-  color: var(--vitrine-sobre-palco);
-}
-.v-capa .v-palco { background: none; }
-/* A coluna da capa é grade de três faixas: a frase flutuando no meio da altura (a faixa 1fr é que
-   empurra), e a marca com a ação coladas no pé.
-   Alterado (HF-018, menu fixo): eram quatro faixas (auto 1fr auto auto), e a primeira era o acesso
-   (.v-topo), que subiu para a barra fixa do topo. Com ela fora, a frase passaria a cair na faixa
-   "auto" e a marca na "1fr", por isso a faixa do acesso saiu junto */
-.v-capa-coluna {
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 0;
-  justify-items: start;
-}
-.v-capa-frase { align-self: center; margin-block: clamp(2.5rem, 7vh, 4.5rem); }
-
-/* =========================================================================
-   A BARRA DO TOPO — o menu fixo
-   Novo (HF-018, menu fixo): o pedido do dono foi "o menu não pode sumir
-   conforme for descendo". Antes, o .v-topo ficava dentro da coluna da capa,
-   "sem barra, sem fundo", e rolava para fora da tela junto com ela. Agora
-   ele mora no <header class="v-barra">, filho direto do <body>, que gruda
-   no topo da página inteira.
-   Por que sticky e não fixed: a barra continua no fluxo da página. Se ela
-   quebrar em duas linhas (tela estreita, texto ampliado), o conteúdo desce
-   junto em vez de ficar escondido embaixo dela.
-   O fundo é o mesmo campo escuro da capa (--vitrine-palco). No alto da
-   página, a barra e a capa são uma superfície só, e a capa continua como
-   era. Mais embaixo, a barra fica legível sobre o catálogo claro. Os dois
-   temas vêm do token, e as cores do texto e do "Criar conta" já eram as
-   da capa (--vitrine-sobre-palco), com o contraste já conferido.
+   A BARRA DO TOPO — o menu fixo (HF-018)
+   Alterado (v3): o fundo passa do campo escuro para o chão da página (--frame), porque a capa agora é
+   clara. Continua opaco nos dois temas, sticky, no fluxo e filho direto do <body>.
    ========================================================================= */
 .v-barra {
-  /* Acima dos palcos (z-index 1) e das colunas (z-index 2) dos capítulos */
   z-index: 30;
   flex: none;
   display: flex;
   align-items: center;
+  gap: 1.5rem;
   min-height: var(--v-barra-h);
   padding: 6px var(--v-margem);
-  background: var(--vitrine-palco);
-  color: var(--vitrine-sobre-palco);
+  background: var(--v-chao);
+  color: var(--v-tinta);
 }
-/* Gruda só com tela alta o bastante (o mesmo limite do --v-barra-recuo, no alto do arquivo) */
-@media (min-height: 20rem) {
-  .v-barra { position: sticky; top: 0; }
-}
+@media (min-height: 20rem) { .v-barra { position: sticky; top: 0; } }
+/* Novo (v3): o logo entra na barra a partir de 1100px, porque a marca gigante saiu da capa. Abaixo disso
+   ele some com display: none, e não só da vista: não sobra parada de Tab invisível (RF11) */
+.v-marca { display: none; align-items: center; gap: 10px; min-height: 44px; }
+.v-marca .marca-nome { font-size: 1.25rem; letter-spacing: -0.02em; }
+.v-marca .marca-sub { display: none; }
+@media (min-width: 1100px) { .v-marca { display: inline-flex; } }
 
-/* O topo: quatro links e uma ação, encostados à direita. Sem logo (a marca gigante da capa é o logo)
-   Alterado (HF-018): o fundo agora é da .v-barra, e o .v-topo ocupa a largura dela */
-.v-topo {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem 1.5rem;
+.v-topo { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem 1.75rem; }
+.v-topo a:not(.btn) {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: inherit; font-size: var(--fs-base); font-weight: 500;
+  text-decoration: underline transparent; text-underline-offset: 0.35em;
+  transition: text-decoration-color var(--t-base) var(--ease);
 }
-.v-topo a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--fs-base);
-  font-weight: 500;
+/* Alterado (v3): "Criar conta" fica suave; a única ação cheia da primeira tela é "Ver os produtos" */
+.vitrine .v-criar { --btn-h: 44px; background: var(--active); border-color: var(--active); color: var(--v-tinta); }
+.vitrine .v-tema { width: 44px; height: 44px; margin-right: -12px; color: var(--v-tinta); }
+@media (hover: hover) and (pointer: fine) {
+  .v-topo a:not(.btn):hover { text-decoration-color: currentColor; }
+  .vitrine .v-criar:hover { background: var(--control); border-color: var(--control); color: var(--v-tinta); }
 }
-/* "Criar conta" é o único botão do topo. O .btn do app tem 40px; aqui o alvo é 44px */
-.vitrine .v-criar { --btn-h: 44px; }
-/* Alterado (HF-018): as quatro regras abaixo eram ".v-capa ..." e passam a ".v-barra ...", porque o
-   menu saiu da capa. As cores são as mesmas */
-.v-barra .v-criar { background: var(--vitrine-sobre-palco); border-color: var(--vitrine-sobre-palco); color: var(--vitrine-palco); }
-/* Hover do botão da capa no segundo tom do papel: sem cor escrita à mão, e funciona nos dois temas */
-.v-barra .v-criar:hover { background: var(--vitrine-sobre-palco-2); border-color: var(--vitrine-sobre-palco-2); }
-.vitrine .v-tema { width: 44px; height: 44px; flex: none; }
-.v-barra .v-tema { color: var(--vitrine-sobre-palco); }
-.v-barra .v-tema:hover { background: var(--vitrine-palco-fundo); }
-
-/* Novo (HF-018): no celular os cinco itens têm de caber numa linha só, para a barra fixa ficar
-   com 56px. Os itens se espalham pela largura com um vão mínimo, o texto vai para 14px (o tamanho
-   da interface do app) e o "Criar conta" fica mais estreito. Os alvos continuam com 44px de altura.
-   Medido em 390px: sobram uns 12px entre os itens */
+/* HF-018: no celular os cinco itens cabem numa linha só */
 @media (max-width: 575.98px) {
   .v-topo { justify-content: space-between; column-gap: 0.25rem; }
-  .v-topo a { font-size: var(--fs-ui); }
+  .v-topo a:not(.btn), .v-topo .v-criar { font-size: var(--fs-ui); }
   .v-topo .v-criar { padding-inline: 0.75rem; }
 }
-/* Novo (HF-018): entre 360 e 389px, com 14px, o vão entre os links caía para 4px, e "Produtos O
-   Sistema Entrar" lia como uma frase só. Com 13px (--fs-sm) e o botão um pouco mais estreito, o vão
-   volta a uns 10px em 360px */
 @media (max-width: 389.98px) {
-  .v-topo a { font-size: var(--fs-sm); }
+  .v-topo a:not(.btn), .v-topo .v-criar { font-size: var(--fs-sm); }
   .v-topo .v-criar { padding-inline: 0.625rem; }
 }
-/* Novo (HF-018): abaixo de 360px não cabe numa linha. A barra quebra em duas (6,5rem, ver o :root):
-   os links e o "Criar conta" na primeira, o botão de tema na segunda, os dois encostados à direita
-   como no desktop (com space-between, o botão de tema ficava sozinho à esquerda) */
-@media (max-width: 359.98px) {
-  .v-topo { justify-content: flex-end; column-gap: 0.75rem; }
-}
+@media (max-width: 359.98px) { .v-topo { justify-content: flex-end; column-gap: 0.75rem; } }
 
-/* A frase que diz o que isto é: o segundo degrau de tipo, curta, sem concorrer com a marca */
-.v-capa-frase {
-  max-width: 24ch;
-  margin: 0;
-  font-size: var(--v-fs-frase);
-  line-height: 1.3;
-  color: var(--vitrine-sobre-palco);
-}
-/* A ação principal da primeira tela: leva ao catálogo e já diz quantos produtos há.
-   Fecha a capa, embaixo da marca; align-self porque a coluna é flex */
-.v-capa-acao {
-  display: inline-flex;
-  align-self: flex-start;
-  margin-top: clamp(1rem, 2.5vh, 1.75rem);
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding: 0 1.25rem;
-  border-radius: var(--r-pill);
-  background: var(--tag);
-  color: var(--on-tag);
-  font-weight: 500;
-  transition: translate var(--t-base) var(--ease);
-}
-.v-capa-acao svg { width: 18px; height: 18px; }
-@media (hover: hover) and (pointer: fine) { .v-capa-acao:hover { translate: 4px 0; } }
+/* =========================================================================
+   CAPÍTULO 1 · CAPA
+   ========================================================================= */
+.v-capa-texto { padding: 1.625rem var(--v-margem) 1.75rem; }
+.v-capa h1 { margin-left: -0.05em; font-size: var(--v-fs-capa); font-weight: 500; letter-spacing: -0.05em; line-height: 0.96; white-space: nowrap; }
+.v-capa-frase { max-width: 28ch; margin-top: 1rem; font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.01em; }
+.v-capa .v-acoes { margin-top: 1.25rem; }
+@media (max-width: 699.98px) { .v-capa-frase { max-width: none; } }
+@media (min-width: 700px) { .v-capa-frase { margin-top: 1.75rem; font-size: 1.375rem; } .v-capa .v-acoes { margin-top: 2rem; } .v-capa-texto { padding-block: 2.5rem; } }
 
-/* A marca em tamanho de monumento: o h1 da página. Avança para a esquerda e cruza o canto
-   da foto; o véu do palco (acima) segura o contraste por baixo das letras */
-.v-monumento {
-  position: relative;
-  margin: 0;
-  margin-left: min(-9vw, -2rem);
-  font-size: var(--v-fs-monumento);
-  font-weight: 400;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
-  /* Espaço para as hastes: tipo gigante cortado em cima lê como defeito */
-  padding-top: 0.08em;
-  text-align: right;
-  white-space: nowrap;
-  color: var(--vitrine-sobre-palco);
+/* A janela da foto corta só por cima; o quadro de dentro tem a proporção exata do arquivo e fica preso
+   pelo pé. É isso que mantém o número em cima da etiqueta em qualquer largura e altura de tela */
+.v-capa-foto { position: relative; overflow: hidden; height: min(118vw, 36rem); container-type: inline-size; }
+.v-capa-quadro { position: absolute; inset: auto 0 0 0; aspect-ratio: 896 / 1060; }
+/* O número de produtos impresso na etiqueta em branco da foto. A tinta é a mesma nos dois temas,
+   porque o amarelo de baixo é da fotografia. Decorativo: a contagem de verdade está no catálogo */
+.v-etiqueta-viva {
+  position: absolute; left: 67.2%; top: 84.1%; translate: -50% -50%;
+  color: var(--on-tag); font-size: max(0.75rem, 3.35cqi); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
 }
-/* O desenho da etiqueta de preço entra como glifo da palavra, na altura das letras */
-.v-monumento-glifo { display: inline-block; width: 0.78em; height: 0.78em; margin-right: 0.08em; vertical-align: baseline; }
-.v-monumento-glifo svg { display: block; width: 100%; height: 100%; }
-.v-monumento-glifo .logo-tag { fill: var(--tag); stroke: var(--on-tag); stroke-width: 1.2; stroke-linejoin: round; }
-.v-monumento-glifo .logo-furo { fill: var(--vitrine-palco); stroke: var(--on-tag); stroke-width: 1.2; }
-.v-monumento-glifo .logo-linhas { fill: none; stroke: var(--on-tag); stroke-width: 1.4; stroke-linecap: round; }
-
-@media (max-width: 1099.98px) {
-  .v-monumento { margin-left: 0; text-align: left; font-size: clamp(3rem, 21vw, 9rem); }
-  .v-capa-frase { max-width: 30ch; margin-block: clamp(1.75rem, 4vh, 3rem); }
+@media (min-width: 1100px) {
+  .v-capa { --v-capa-larg: min(48.9vw, 60rem); display: grid; grid-template-columns: minmax(0, 1fr) var(--v-capa-larg); }
+  .v-capa-texto { display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem 0 clamp(2.5rem, 7vw, 7rem) var(--v-margem); }
+  /* Nunca passa da tela: em janela baixa a foto perde o alto, e a etiqueta e o botão continuam à vista */
+  .v-capa-foto { height: min(calc(var(--v-capa-larg) * 1.159), max(34rem, calc(100svh - var(--v-barra-recuo)))); }
 }
 
 /* =========================================================================
-   CAPÍTULO 2 · CATÁLOGO
+   CAPÍTULO 2 · CATÁLOGO — a lista é a prateleira
+   O chão é o painel (--surface), e isso é obrigatório: o furo da .etiqueta-preco (components.css)
+   é pintado com var(--surface).
    ========================================================================= */
-/* O chão da coluna é o painel branco — e isso é obrigatório, não gosto: o furo da
-   etiqueta de preço (.etiqueta-preco::before, components.css:433) é pintado com
-   var(--surface). Se este fundo mudar, o furo fica da cor errada */
-/* Sem justify-content próprio: a coluna herda o "center" do .v-coluna, e assim um catálogo curto
-   (a loja com três produtos) fica no meio da tela em vez de deixar meia tela vazia embaixo. Com
-   catálogo cheio o conteúdo é mais alto que a tela e a centralização não tem efeito nenhum */
-.v-catalogo-coluna { background: var(--v-folha); }
-.v-catalogo .v-palco { background: var(--v-chao); }
-
-.v-catalogo-cab { display: grid; gap: 0.5rem; margin-bottom: clamp(1.5rem, 3vh, 2.5rem); }
-/* O título de bloco: segundo degrau de tipo */
-.v-titulo, .v-display {
-  margin: 0;
-  font-size: var(--v-fs-display);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-}
-.v-catalogo-linha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-top: 0.25rem;
-}
-.v-catalogo-conta { margin: 0; color: var(--v-tinta-2); }
-.v-catalogo-nota { margin: 0.25rem 0 0; max-width: 56ch; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
-/* A busca é a coisa viva da página. Quem filtra é o site.js, então sem JavaScript o campo
-   não aparece e a lista vem inteira. A classe .js é posta pelo theme-init.js, no <head> */
+.v-catalogo { background: var(--v-folha); }
+.v-catalogo-cab { padding: 3.5rem var(--v-margem) 1.5rem; }
+.v-catalogo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 0.75rem; }
+.v-catalogo-conta { color: var(--v-tinta-2); }
+.v-catalogo-nota { margin-top: 0.875rem; font-size: var(--v-fs-mini); line-height: 1.5; color: var(--v-tinta-2); }
+/* Quem filtra é o site.js: sem JavaScript o campo não aparece e a lista vem inteira */
 html:not(.js) .v-busca { display: none; }
 .v-busca { flex: 1 1 14rem; max-width: 20rem; }
 .vitrine .v-busca .form-control { min-height: 44px; }
-@media (max-width: 575.98px) { .v-busca { max-width: none; } }
+.v-catalogo-foto { height: 67vw; }
+.v-catalogo-lista { padding: 0.5rem var(--v-margem) 3.25rem; }
 
-/* A LISTA DE PREÇOS: uma coluna, sem cartão e sem moldura — como a tabela de preços de
-   uma loja. O que separa uma linha da outra é espaço, não filete */
-.v-produtos { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.v-produtos { display: grid; margin: 0; padding: 0; list-style: none; }
 .v-produto[hidden] { display: none; }
-.v-produto {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.625rem 0;
-  border-radius: var(--r-control);
-}
-/* A miniatura do produto entra nesta página quase sem cor (tokens --vitrine-thumb-*): o único
-   ponto de cor da lista é a etiqueta amarela do preço */
-.vitrine .v-produto .thumb { --ident-ink: var(--vitrine-thumb-ink); --thumb-bg: var(--vitrine-thumb-bg); }
-.v-produto-texto { min-width: 0; }
+/* Uma linha: nome e tipo em cima da tábua, etiqueta pendurada nela. A tábua é o ::after */
+.v-produto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; column-gap: 1rem; padding-top: 1.875rem; }
+.v-produto::after { content: ""; grid-area: 3 / 1 / 4 / -1; height: 8px; margin-top: 8px; background: var(--active); }
 .v-produto-nome {
-  margin: 0;
-  font-size: var(--v-fs-corpo);
-  font-weight: 500;
-  line-height: 1.3;
-  /* No máximo duas linhas: a altura da linha não muda de produto para produto */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  grid-column: 1 / -1; padding-left: 4px;
+  font-size: 1.125rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere;
+  /* No máximo duas linhas: a tábua não desce demais por causa de um nome comprido */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.v-produto-meta { margin: 2px 0 0; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
-@media (max-width: 480px) {
-  /* Em 390px a etiqueta e um nome de duas linhas não cabem na mesma faixa */
-  .v-produto { grid-template-columns: auto minmax(0, 1fr); }
-  .v-produto > .etiqueta-preco { grid-column: 2; justify-self: end; margin-top: 0.5rem; }
+.vitrine .v-produto-meta { grid-area: 2 / 1; padding-left: 4px; font-size: var(--v-fs-mini); line-height: 1.35; color: var(--v-tinta-2); }
+/* A etiqueta do app, com largura mínima igual para todas: preço maior alarga para a esquerda */
+.v-produto .etiqueta-preco {
+  grid-area: 2 / 2 / 4 / 3; align-self: end; z-index: 1; justify-content: space-between;
+  min-width: 7.25rem; min-height: 36px; margin: 0 clamp(0.75rem, 1.4vw, 1.25rem) -14px 0;
 }
+.v-catalogo-aviso { margin-top: 2.5rem; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
 
-.v-catalogo-aviso { margin: 1.25rem 0 0; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
-.vitrine .empty-state, .vitrine .sem-resultado { padding-inline: 0; }
+/* Poucos produtos (até 4, decidido na view pelo tamanho da lista): uma coluna, com nome e preço maiores.
+   A mesma área rende três etiquetas grandes em vez de três linhas perdidas ao lado da foto */
+.v-produtos-poucos .v-produto { padding-top: 2.5rem; }
+.v-produtos-poucos .v-produto-nome { font-size: clamp(1.375rem, 2.1vw, 1.875rem); letter-spacing: -0.02em; }
+.vitrine .v-produtos-poucos .v-produto-meta { font-size: 1rem; }
+.v-produtos-poucos .v-produto::after { height: 10px; margin-top: 12px; }
+.v-produtos-poucos .etiqueta-preco {
+  min-width: 9.5rem; min-height: 50px; margin-bottom: -20px; padding: 6px 16px 6px 20px;
+  font-size: clamp(1.375rem, 2.1vw, 1.75rem);
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+}
+.v-produtos-poucos .etiqueta-preco::before { width: 9px; height: 9px; }
+
+/* Vazio e busca sem resultado: alinhados ao texto da coluna */
+.v-catalogo .empty-state, .v-catalogo .sem-resultado { align-items: flex-start; padding: 1.5rem 0; text-align: left; }
+.v-catalogo .empty-state h2 { font-size: 1.5rem; }
+.v-catalogo .empty-state .btn { --btn-h: 44px; }
+.v-catalogo .empty-state p { margin: 0.25rem 0 1.25rem; }
+.v-catalogo .sem-resultado img { margin-inline: 0; }
+
+@media (min-width: 700px) {
+  /* Foto à esquerda, texto à direita. As faixas 1fr de cima e de baixo centralizam o texto quando a
+     lista é curta e somem quando ela é longa: a foto nunca fica maior que o assunto dela */
+  .v-catalogo { display: grid; grid-template-columns: min(30vw, 32rem) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; min-height: 32rem; column-gap: clamp(1.5rem, 3.9vw, 3.5rem); }
+  .v-catalogo-foto { grid-area: 1 / 1 / -1 / 2; height: auto; }
+  .v-catalogo-cab { grid-area: 2 / 2; padding: clamp(3rem, 5vw, 4.5rem) var(--v-margem) 1rem 0; }
+  .v-catalogo-lista { grid-area: 3 / 2; padding: 0 var(--v-margem) clamp(3.25rem, 5vw, 4.5rem) 0; }
+  /* Com lista comprida a foto acompanha a rolagem em vez de esticar: ela nunca passa de uma tela */
+  .v-catalogo-janela .v-foto { position: absolute; inset: 0; }
+  .v-catalogo-janela { position: sticky; top: var(--v-barra-recuo); height: min(100%, calc(100svh - var(--v-barra-recuo)), 72rem); }
+}
+@media (max-width: 699.98px) { .v-catalogo-janela { height: 100%; } .v-busca { max-width: none; } }
+@media (min-width: 960px) { .v-produtos:not(.v-produtos-poucos) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* =========================================================================
    CAPÍTULO 3 · O BALCÃO CONTINUA
    ========================================================================= */
-.v-historia-coluna { gap: clamp(1.5rem, 4vh, 2.5rem); }
-.v-historia .v-display { max-width: 14ch; }
+.v-balcao { padding-top: var(--v-ar); }
+.v-balcao-titulo { padding-inline: var(--v-margem); margin-left: -0.04em; font-size: var(--v-fs-faixa); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; }
+.v-balcao-grade { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
+.v-balcao-foto { position: relative; height: min(87vw, 34rem); }
+.v-balcao-foto .v-foto { position: absolute; inset: 0; }
+.v-balcao-texto { padding: 1.75rem var(--v-margem) 0; }
+.vitrine .v-balcao-frase { font-size: var(--v-fs-frase); line-height: 1.3; letter-spacing: -0.02em; }
+.v-balcao-frase + p { margin-top: 1.25rem; }
+.v-exemplo { margin: 1.75rem var(--v-margem) 0; }
+/* RF4: o visitante precisa saber que os números das telas são inventados */
+.v-exemplo figcaption { margin-top: 0.75rem; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  .v-balcao-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v-balcao-foto { grid-column: 1 / -1; }
+  .v-balcao-texto { padding-right: 1rem; }
+  .v-exemplo { margin-left: 1rem; }
+}
+@media (min-width: 1100px) {
+  .v-balcao-titulo { white-space: nowrap; }
+  .v-quebra-cel { display: none; }
+  .v-balcao-grade { --v-balcao-larg: min(62.2vw, 64rem); display: grid; grid-template-columns: minmax(0, 1fr) var(--v-balcao-larg); grid-template-rows: 1fr auto; column-gap: clamp(2rem, 3.3vw, 3rem); }
+  .v-balcao-foto { grid-area: 1 / 2 / -1 / 3; height: auto; min-height: calc(var(--v-balcao-larg) * .87); }
+  .v-balcao-texto { grid-area: 1 / 1; max-width: 40rem; padding: 0 0 2rem var(--v-margem); }
+  .v-exemplo { grid-area: 2 / 1; width: calc(100% - var(--v-margem)); max-width: 34rem; margin: 0 0 0 var(--v-margem); }
+}
 
-/* O cupom: a folha de papel da loja, com a borda de baixo recortada em dentes.
-   O recorte é polígono explícito (12 dentes) de propósito: máscara com gradiente
-   entraria na conta de "gradiente" e esta página não tem nenhum */
-.v-cupom {
-  max-width: 40rem;
-  padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1.5rem, 2.6vw, 2.25rem) 2.25rem;
-  background: var(--vitrine-cupom);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px),
-    95.83% 100%, 91.67% calc(100% - 12px), 87.5% 100%, 83.33% calc(100% - 12px),
-    79.17% 100%, 75% calc(100% - 12px), 70.83% 100%, 66.67% calc(100% - 12px),
-    62.5% 100%, 58.33% calc(100% - 12px), 54.17% 100%, 50% calc(100% - 12px),
-    45.83% 100%, 41.67% calc(100% - 12px), 37.5% 100%, 33.33% calc(100% - 12px),
-    29.17% 100%, 25% calc(100% - 12px), 20.83% 100%, 16.67% calc(100% - 12px),
-    12.5% 100%, 8.33% calc(100% - 12px), 4.17% 100%, 0 calc(100% - 12px));
-}
-.v-cupom p { margin: 0 0 1.125rem; max-width: 46ch; }
-.v-cupom p:last-child { margin-bottom: 0; }
-/* A assinatura é o produto, não uma pessoa: não existe fundador para citar */
-.v-cupom-fim { margin-top: 1.75rem; font-size: var(--v-fs-mini); color: var(--v-tinta-2); }
-/* A tira destacável leva a ação, como o canhoto de um recibo leva o telefone */
-.v-cupom-tira {
-  display: inline-flex;
-  /* A coluna é flex: sem isto a tira estica na largura inteira e deixa de ser canhoto */
-  align-self: flex-start;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  margin-top: 1.25rem;
-  padding: 0 1.25rem;
-  border-radius: var(--r-pill);
-  background: var(--tag);
-  color: var(--on-tag);
-  font-weight: 500;
-  transition: translate var(--t-base) var(--ease);
-}
-.v-cupom-tira svg { width: 18px; height: 18px; }
-@media (hover: hover) and (pointer: fine) { .v-cupom-tira:hover { translate: 4px 0; } }
-
-/* =========================================================================
-   CAPÍTULO 4 · O QUE O SISTEMA FAZ (quebra a divisão e ocupa a largura inteira)
-   ========================================================================= */
-.v-sistema {
-  padding: clamp(4rem, 12vh, 9rem) var(--v-margem) clamp(4rem, 12vh, 9rem);
-  background: var(--vitrine-palco);
-  color: var(--vitrine-sobre-palco);
-}
-.v-sistema-grade {
-  max-width: 110rem;
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 0 clamp(1rem, 1.8vw, 2rem);
-}
-/* O título fica na MESMA faixa da primeira etapa, como manda o blueprint ("level with the first
-   photograph's top edge"): numa faixa só para ele, sobrava um quarto de tela vazio à esquerda */
-.v-sistema-titulo { grid-column: 7 / -1; grid-row: 1; align-self: start; color: var(--vitrine-sobre-palco); }
-
-/* As três etapas descem numa diagonal: tamanhos diferentes, nunca três cartões iguais */
-.v-etapa { margin: 0; display: grid; gap: 1.25rem; }
-.v-etapa-1 { grid-column: 1 / 5; grid-row: 1; }
-.v-etapa-2 { grid-column: 6 / 9; grid-row: 2; margin-top: -9rem; }
-.v-etapa-3 { grid-column: 8 / -1; grid-row: 3; margin-top: 4rem; }
-/* O texto de cada etapa fica no vão que o degrau deixa: à direita das duas primeiras,
-   à esquerda da terceira */
-.v-etapa-1 { grid-template-columns: minmax(0, 1fr); }
-.v-etapa-texto { max-width: 36ch; }
-.v-etapa-texto h3 {
-  margin: 0 0 0.5rem;
-  font-size: var(--v-fs-corpo);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--vitrine-sobre-palco);
-}
-.v-etapa-ordem { font-weight: 600; }
-.v-etapa-texto p { margin: 0; color: var(--vitrine-sobre-palco-2); font-size: var(--v-fs-corpo); }
-
-/* O fragmento é um pedaço da interface de verdade (data-ui): painel branco, com as
-   classes reais do app. Ele fica em pé sobre o campo escuro, sem sombra */
-.v-fragmento {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.125rem 1.25rem;
-  border-radius: var(--r-card);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-ui);
-}
-/* Sem proporção fixa de propósito: o blueprint pede 3:4, 1:1 e 16:10 porque lá são FOTOGRAFIAS.
-   Aqui são pedaços de interface, que têm de aparecer no tamanho real — forçar a proporção abria um
-   vazio dentro do painel branco. A diagonal vem da largura de cada etapa na grade de 12 colunas */
-.v-frag-topo { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.v-frag-tela { font-size: var(--fs-ui); font-weight: 600; }
+/* Pedaço da interface de verdade (data-ui): painel com as classes reais do app, sem sombra */
+.v-fragmento { padding: 1.25rem 1.375rem; border-radius: var(--r-card); background: var(--surface); color: var(--text); font-size: var(--fs-base); line-height: 1.4; }
+.v-frag-topo { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.625rem; }
+.v-frag-tela { font-weight: 600; }
 .v-frag-rot { font-size: var(--fs-sm); color: var(--muted); }
-.vitrine [data-ui] .chip, .vitrine [data-ui] .pill { font-size: var(--fs-sm); height: 24px; }
-.v-frag-estoque { display: grid; gap: 0.375rem; }
-.v-frag-pedido { display: grid; gap: 0.375rem; justify-items: start; }
-.v-frag-acoes { display: flex; gap: 0.5rem; }
+.vitrine [data-ui] .chip, .vitrine [data-ui] .pill { height: 24px; font-size: var(--fs-sm); }
+.vitrine [data-ui] .recibo-item-nome, .vitrine [data-ui] .recibo-item-valor { font-size: var(--fs-base); }
+.vitrine [data-ui] .recibo-total { margin-top: 0.5rem; padding-top: 0.75rem; }
+.vitrine [data-ui] .recibo-total strong { font-size: 1.375rem; letter-spacing: -0.01em; }
 /* Os botões do fragmento são a CARA do botão, não um botão: são <span> e não recebem toque */
-.vitrine [data-ui] .btn { pointer-events: none; }
-/* O ranking por UF, como na tela de Desempenho por localidade */
-.v-frag-uf { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
-.v-frag-uf li { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; }
-.v-frag-uf .num { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.v-fragmento .regua-fill { background: var(--text); }
-
-@media (max-width: 1099.98px) {
-  /* A diagonal vira larguras alternadas, como manda a versão de celular do blueprint */
-  .v-sistema-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 7vh, 4rem) 0; }
-  .v-sistema-titulo { grid-column: auto; margin-bottom: 0; }
-  .v-etapa-1, .v-etapa-2, .v-etapa-3 { grid-column: auto; grid-row: auto; margin-top: 0; }
-  .v-etapa-2 { width: 76%; margin-left: auto; }
-  .v-etapa-3 { width: 88%; }
-}
-@media (max-width: 575.98px) {
-  .v-etapa-2, .v-etapa-3 { width: 100%; }
-  .v-frag-uf li { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr) auto; gap: 0.5rem; }
-}
+.vitrine [data-ui] .btn { --btn-h: 36px; pointer-events: none; }
 
 /* =========================================================================
-   CAPÍTULO 5 · ACESSO — uma frase e uma ação, e o vazio em volta
+   CAPÍTULO 4 · O QUE O SISTEMA FAZ
    ========================================================================= */
-.v-acesso { padding-block: clamp(5rem, 20svh, 12rem) clamp(4rem, 14svh, 9rem); }
-/* Duas colunas: a frase com a ação de um lado, os três passos do outro. O blueprint desta seção
-   pedia uma tela quase vazia, mas a regra da casa vence o blueprint: meia tela vazia é seção
-   pendurada num lado só. O que fecha o vazio é informação — a dúvida real de quem chegou agora */
-.v-acesso-grade { display: grid; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
-@media (min-width: 992px) { .v-acesso-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); } }
-/* O título É a frase, no tamanho de frase: este bloco não tem tipo de título por desenho */
-.v-acesso-frase { max-width: 24ch; margin: 0; font-size: var(--v-fs-frase); font-weight: 400; line-height: 1.3; letter-spacing: -0.01em; }
-.v-acesso-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
-/* Os passos: <ol> de verdade (a ordem importa), mas sem número desenhado — a ordem está na posição
-   e nas palavras, e a contagem pintada é tique de página gerada */
-.v-acesso-passos { list-style: none; display: grid; gap: 0.875rem; margin: 0; padding: 0; }
-.v-acesso-passos li { color: var(--v-tinta-2); }
-/* O primeiro passo fica na tinta cheia: é o que mais trava quem chegou agora */
-.v-acesso-passos li:first-child { color: var(--v-tinta); }
-.vitrine .v-acesso-acoes .btn { --btn-h: 44px; }
-.v-acesso-acoes .v-entrar { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.v-sistema { margin-top: var(--v-ar); padding: clamp(4rem, 8.3vw, 7.5rem) var(--v-margem) clamp(4.5rem, 8.9vw, 8rem); background: var(--vitrine-palco); color: var(--vitrine-sobre-palco); }
+.v-sistema h2, .v-sistema h3 { color: var(--vitrine-sobre-palco); }
+/* RF4: vale para as três telas do bloco */
+.v-sistema-nota { margin-top: 0.875rem; color: var(--vitrine-sobre-palco-2); }
+.v-feito { margin-top: 2.5rem; }
+.v-feito figcaption { margin-top: 1.375rem; }
+.v-feito h3 { font-size: 1.375rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.3; }
+.v-feito figcaption p { margin-top: 0.5rem; max-width: 74ch; color: var(--vitrine-sobre-palco-2); }
+.v-frag-pedido { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.v-frag-pedido .cell-sub { font-size: var(--fs-sm); }
+.v-frag-acoes { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.v-frag-lista { margin: 0; padding: 0; list-style: none; }
+.v-frag-nivel li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 38%); align-items: center; gap: 1rem; padding-block: 0.5625rem; }
+/* RF1: o mapa vem do mapa-brasil.svg por <use>. As cores são atributos do arquivo que apontam para os
+   --mapa-* e por isso acompanham o tema da página; aqui só o tamanho */
+.v-mapa { display: block; width: 100%; height: auto; aspect-ratio: 39.1806 / 39.0157; }
+.v-frag-uf li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4375rem 0.75rem; padding-block: 0.6875rem; }
+.v-frag-uf .regua { grid-column: 1 / -1; }
+/* Só no ranking: no Estoque baixo a régua continua com o vermelho do components.css (RF4) */
+.v-frag-uf .regua-fill { background: var(--text); }
+@media (max-width: 699.98px) {
+  .v-frag-mapa .v-frag-uf { margin-top: 0.75rem; }
+  /* O título e o mês cabem numa linha em 390px; em tela menor o mês desce inteiro, sem partir palavra a palavra */
+  .v-frag-mapa { padding-inline: 1.125rem; }
+  .v-frag-mapa .v-frag-topo { flex-wrap: wrap; gap: 0 0.5rem; }
+  .v-frag-mapa .v-frag-rot { white-space: nowrap; }
+}
+@media (min-width: 700px) {
+  .v-frag-mapa { padding: 1.625rem 1.875rem 1.75rem; }
+  .v-frag-mapa-grade { display: grid; grid-template-columns: minmax(0, 1fr) clamp(13rem, 17vw, 17rem); align-items: center; gap: clamp(1.25rem, 2vw, 2rem); }
+  .v-sistema-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .v-sistema-cab, .v-feito-mapa { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .v-sistema-grade { grid-template-columns: minmax(0, 528fr) minmax(0, 808fr); grid-template-rows: auto auto 1fr; column-gap: clamp(1.75rem, 2.8vw, 2.5rem); max-width: 116rem; margin-inline: auto; }
+  .v-sistema-cab { grid-column: 1; }
+  .v-sistema .v-titulo { white-space: nowrap; }
+  .v-feito { grid-column: 1; margin-top: 3.5rem; }
+  .v-feito-mapa { grid-area: 1 / 2 / -1 / 3; margin-top: 0; }
+}
 
 /* =========================================================================
-   RODAPÉ — a marca atravessando a última fotografia
+   CAPÍTULO 5 · CONTA — a etiqueta do logo em tamanho de cartaz
+   Amarelo cheio aqui segue a regra da casa: é o "em aberto". A conta nova espera alguém aprovar.
+   A ponta é um SVG que estica com a altura; o corpo é o ::before; o furo é um círculo na cor do chão.
    ========================================================================= */
-.v-rodape {
-  position: relative;
-  display: grid;
-  min-height: min(100svh, 46rem);
-  background: var(--vitrine-palco);
-  color: var(--vitrine-sobre-palco);
-  isolation: isolate;
+.v-conta { padding: clamp(4.5rem, 8.9vw, 8rem) var(--v-margem) clamp(5rem, 10vw, 9rem); }
+.v-cartaz { position: relative; isolation: isolate; max-width: 116rem; margin-inline: auto; padding: 8.25rem 1.5rem 2rem; color: var(--on-tag); }
+.v-cartaz::before { content: ""; position: absolute; inset: 111px 0 0 0; z-index: -1; border-radius: 0 0 20px 20px; background: var(--tag); }
+.v-cartaz-ponta { position: absolute; inset: 0 0 auto 0; z-index: -1; width: 100%; height: 112px; fill: var(--tag); }
+.v-cartaz-ponta-lado { display: none; }
+.v-cartaz-furo { position: absolute; left: 50%; top: 62px; width: 40px; height: 40px; border-radius: 50%; translate: -50% -50%; background: var(--v-chao); }
+.v-cartaz .v-titulo { color: inherit; }
+.v-cartaz .v-acoes { margin-top: 1.5rem; }
+/* RF7: no tema escuro o botão primário do app some sobre o amarelo (1,30:1). Aqui ele é sempre tinta da
+   etiqueta com texto claro, nos dois temas e em todos os estados */
+.vitrine .v-cartaz .btn-primary, .vitrine .v-cartaz .btn-primary:hover, .vitrine .v-cartaz .btn-primary:focus-visible, .vitrine .v-cartaz .btn-primary:active {
+  background: var(--on-tag) !important; border-color: var(--on-tag) !important; color: var(--vitrine-sobre-palco) !important;
 }
-/* A foto É o rodapé: sem painel, sem caixa, sem faixa de cor separando */
-.v-rodape-foto {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Escurecida por igual, para o texto cor de papel ler em qualquer ponto dela */
-  filter: brightness(0.44);
+.v-passos { margin-top: 2rem; }
+.v-passos ol { display: grid; gap: 0.875rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.01em; }
+.v-passos p { margin-top: 1.5rem; max-width: 44ch; font-size: var(--fs-base); line-height: 1.5; }
+@media (min-width: 700px) {
+  .v-cartaz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; padding: 9.5rem 2.5rem 3rem; }
+  /* O título fica em duas linhas também na meia coluna */
+  .v-cartaz .v-titulo { font-size: clamp(2.25rem, 5.5vw, 3.75rem); white-space: nowrap; }
+  .v-passos { margin-top: 0; }
 }
-.v-rodape-corpo {
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  gap: 0.75rem;
-  width: 100%;
-  max-width: 110rem;
-  margin-inline: auto;
-  padding: clamp(1.75rem, 4vh, 2.75rem) var(--v-margem) clamp(1.5rem, 3vh, 2.25rem);
+@media (min-width: 1100px) {
+  .v-cartaz { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 3rem; min-height: 28.25rem; padding: 4rem 4rem 4rem clamp(15rem, 20vw, 18rem); }
+  .v-cartaz .v-titulo { font-size: clamp(2.75rem, 4.45vw, 4.75rem); }
+  .v-cartaz::before { inset: 0 0 0 171px; border-radius: 0 28px 28px 0; }
+  .v-cartaz-ponta { display: none; }
+  .v-cartaz-ponta-lado { display: block; inset: 0 auto 0 0; width: 172px; height: 100%; }
+  .v-cartaz-furo { left: 166px; top: 50%; width: 80px; height: 80px; }
+  .v-cartaz-lado, .v-passos { display: flex; flex-direction: column; justify-content: space-between; }
+  .v-passos ol { gap: 1.25rem; font-size: 1.25rem; }
 }
-.v-rodape-topo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.5rem 2rem; }
-.v-rodape-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-.v-rodape-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
-.v-rodape-oque { margin: 0; align-self: center; max-width: 28ch; }
-.v-rodape p { color: var(--vitrine-sobre-palco); }
-/* A marca fecha a página em toda a largura */
-.v-rodape-marca {
-  margin: 0;
-  align-self: end;
-  font-size: clamp(3.25rem, 15.5vw, 15rem);
-  font-weight: 400;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-  padding-top: 0.08em;
-  white-space: nowrap;
-  color: var(--vitrine-sobre-palco);
-}
-.v-rodape-ano { margin: 0; font-size: var(--v-fs-mini); color: var(--vitrine-sobre-palco-2); }
-.v-rodape-ano a { color: var(--vitrine-sobre-palco); }
-/* Entrelinha larga de propósito: os créditos são links dentro de uma frase corrida, e a entrelinha
-   é que dá altura de alvo a eles (24px, o mínimo da WCAG 2.5.8 para link em meio a texto; a regra de
-   44px do projeto é para controle solto, não para link no meio de uma frase) */
-.v-creditos { margin: 0; max-width: 90ch; font-size: var(--v-fs-mini); line-height: 1.95; color: var(--vitrine-sobre-palco-2); }
-.v-creditos a { color: var(--vitrine-sobre-palco); }
 
 /* =========================================================================
-   MOVIMENTO — tudo em CSS, nada em JavaScript
-   A entrada das seções usa linha do tempo de rolagem (animation-timeline: view()),
-   e fica INTEIRA dentro de @supports: onde o navegador não tem a regra, não existe
-   estado escondido nenhum e a página aparece pronta.
+   RODAPÉ — a loja à noite e a marca
+   ========================================================================= */
+.v-rodape { background: var(--vitrine-palco); color: var(--vitrine-sobre-palco); }
+.v-rodape-foto { display: block; }
+.v-rodape-foto .v-foto { height: auto; }
+.v-rodape-corpo { padding: 1.25rem var(--v-margem) 1.75rem; }
+.v-rodape-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 0.625rem; }
+.v-rodape-links { display: flex; flex-wrap: wrap; gap: 0 1.375rem; }
+.v-rodape a { color: inherit; text-decoration: underline transparent; text-underline-offset: 0.3em; transition: text-decoration-color var(--t-base) var(--ease); }
+.v-rodape-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .v-rodape a:hover { text-decoration-color: currentColor; } }
+/* A marca fecha a página de margem a margem: tudo em cqi, então serve para qualquer largura */
+.v-rodape-marca-caixa { container-type: inline-size; margin: 1.375rem 0 1.125rem; }
+.v-rodape-marca { display: flex; align-items: center; gap: 0.105em; margin-left: -0.06em; font-size: 24.45cqi; font-weight: 400; letter-spacing: -0.055em; line-height: 0.92; white-space: nowrap; color: var(--vitrine-sobre-palco); }
+.v-rodape-marca svg { flex: none; width: 0.795em; height: 0.795em; margin-top: 0.106em; }
+.v-rodape-marca .logo-tag { fill: var(--tag); }
+.v-rodape-marca .logo-furo { fill: var(--vitrine-palco); }
+.v-rodape-marca .logo-linhas { fill: none; stroke: var(--vitrine-palco); stroke-width: 1.9; stroke-linecap: round; }
+.v-rodape-miudo { font-size: var(--v-fs-mini); color: var(--vitrine-sobre-palco-2); }
+@media (min-width: 700px) {
+  .v-rodape-linha { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; }
+  .v-rodape-links { flex: none; column-gap: 1.75rem; }
+  .v-rodape-linha > p:last-child { text-align: right; }
+  .v-rodape-corpo { padding-block: 1.75rem 2rem; }
+  .v-rodape-marca-caixa { margin-block: 2.25rem 1.75rem; }
+}
+
+/* =========================================================================
+   MOVIMENTO — tudo em CSS. Sem suporte ou com movimento reduzido, a página aparece pronta
    ========================================================================= */
 @keyframes v-sobe { from { opacity: 0; translate: 0 24px; } }
-/* A entrada ligada à rolagem sobe SEM apagar. Por quê: com opacity: 0 no começo da faixa, todo o
-   conteúdo abaixo da dobra fica invisível enquanto não entra — e aí ele não existe para quem lê a
-   página sem rolar (medidor, modo de leitura, impressão, captura). O movimento continua: translate */
+/* A entrada ligada à rolagem sobe SEM apagar: quem lê sem rolar (impressão, captura) vê tudo */
 @keyframes v-ergue { from { translate: 0 22px; } to { translate: 0 0; } }
-@keyframes v-cresce { from { scale: 0.94; } to { scale: 1; } }
-@keyframes v-deriva { from { scale: 1.06; } to { scale: 1; } }
-
+@keyframes v-deriva { from { scale: 1.05; } to { scale: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  /* Entrada do carregamento, escalonada, só na capa. Termina em 0,9s: o título tem de
-     estar legível bem antes de 1,2s */
   .v-topo { animation: v-sobe 560ms var(--ease) 60ms both; }
-  .v-capa-frase { animation: v-sobe 560ms var(--ease) 160ms both; }
-  .v-monumento { animation: v-sobe 620ms var(--ease) 260ms both; }
-  .v-capa .v-palco-foto img { animation: v-deriva 1200ms var(--ease) both; }
-
+  .v-capa h1 { animation: v-sobe 620ms var(--ease) 120ms both; }
+  .v-capa-frase { animation: v-sobe 560ms var(--ease) 220ms both; }
+  .v-capa .v-acoes { animation: v-sobe 560ms var(--ease) 300ms both; }
   @supports (animation-timeline: view()) {
-    /* As partes de cada capítulo entram uma depois da outra, não o bloco inteiro de uma vez */
-    .v-catalogo-cab, .v-produtos, .v-catalogo-aviso,
-    .v-historia .v-display, .v-cupom, .v-cupom-tira,
-    .v-sistema-titulo, .v-etapa,
-    .v-acesso-frase, .v-acesso-passos, .v-acesso-acoes,
-    .v-rodape-topo, .v-rodape-ano, .v-creditos {
+    .v-catalogo-cab, .v-produtos, .v-balcao-titulo, .v-balcao-texto, .v-exemplo,
+    .v-sistema-cab, .v-feito, .v-cartaz-lado, .v-passos, .v-rodape-linha {
       animation: v-ergue linear both;
       animation-timeline: view();
       animation-range: entry 6% entry 58%;
     }
-    /* A foto de cada palco se aproxima devagar enquanto o capítulo passa: é a imagem
-       que se mexe, exigida pela camada de movimento */
-    .v-catalogo .v-palco-foto img, .v-historia .v-palco-foto img {
-      animation: v-deriva linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
-    /* O movimento-assinatura: a marca do rodapé cresce de 0,94 a 1 quando o rodapé chega */
-    .v-rodape-marca {
-      animation: v-cresce linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
+    /* A foto do balcão se aproxima devagar. A da capa não se mexe: o número está impresso nela */
+    .v-balcao-foto { overflow: hidden; }
+    .v-balcao-foto .v-foto { animation: v-deriva linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
 
-/* Foco visível em tudo que se toca, sobre o campo escuro também
-   Alterado (HF-018): entra a .v-barra, porque o menu saiu da .v-capa e continua sobre o campo escuro */
-.v-barra a:focus-visible, .v-barra button:focus-visible,
-.v-capa a:focus-visible, .v-capa button:focus-visible,
-.v-sistema a:focus-visible, .v-rodape a:focus-visible {
-  outline: 2px solid var(--vitrine-sobre-palco);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
+/* Foco visível sobre o campo escuro e sobre o amarelo; no resto vale o contorno azul do app */
+.v-rodape a:focus-visible { outline: 2px solid var(--vitrine-sobre-palco); outline-offset: 3px; }
+/* RF7: o contorno azul do app dá 1,28:1 sobre a etiqueta no escuro */
+.vitrine .v-cartaz a:focus-visible { outline: 2px solid var(--on-tag); outline-offset: 3px; }

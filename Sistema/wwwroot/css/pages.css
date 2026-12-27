@@ -464,6 +464,63 @@ body.folha-venda-aberta { overflow: hidden; }
 }
 @keyframes folha-sobe { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+/* ===================== Equipe: vendedores e ADMs (HF-019) ===================== */
+/* Novo: uma pessoa por linha, no padrão da fila de Pedidos (ações com confirmação em <details>). Em pilha até 1279px;
+   a partir de 1280px, três colunas de largura fixa à direita: quem, situação e ações. A tabela provisória saiu porque
+   o painel de confirmação, dentro da célula, empurrava os botões para fora do cartão */
+.equipe { list-style: none; margin: 0; padding: 0; }
+.membro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px; border-top: 1px solid var(--rule); }
+.membro:first-child { border-top: 0; }
+.membro-quem { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+/* Nome de até 150 letras quebra linha, sem cortar */
+.membro-nome { font-size: var(--fs-base); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.membro-dado { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+/* Selos e a linha de apoio alinhados ao nome (avatar de 32px + 12px) */
+.membro-estado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-left: 44px; }
+.membro-nota { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.membro-acoes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-left: 44px; }
+/* Com uma confirmação aberta, só ela fica na área de ações (o mesmo da fila de Pedidos, RD9). Sem :has(), ficam todas */
+.membro-acoes:has(> .confirmar[open]) > :not([open]) { display: none; }
+/* Desativado: nome em cinza (o selo diz por quê) */
+.membro.fora .membro-nome { color: var(--muted); }
+.equipe-dica { margin: var(--s-4) 0 0; color: var(--muted); }
+@media (max-width: 639.98px) {
+  .membro { padding: 16px; }
+  .membro-estado, .membro-acoes { margin-left: 0; }
+  /* Botões de 44px dividem a linha; o lápis fica do tamanho dele */
+  .membro-acoes > .confirmar, .membro-acoes > form, .membro-acoes > .btn:not(.btn-icon) { flex: 1 1 auto; }
+  .membro-acoes > form .btn, .membro-acoes .confirmar-painel .btn { width: 100%; }
+}
+@media (min-width: 1280px) {
+  .membro { grid-template-columns: minmax(0, 1fr) 300px 340px; align-items: start; column-gap: 20px; }
+  .membro-estado, .membro-acoes { margin-left: 0; }
+  .membro-estado { padding-top: 5px; }
+  .membro-acoes { justify-content: flex-end; }
+  /* Aberto: o botão de voltar continua à direita, onde estava */
+  .membro-acoes > .confirmar[open] { text-align: right; }
+  .membro-acoes .confirmar-painel { text-align: left; }
+}
+
+/* ===================== Equipe: login e senha provisória (HF-019) ===================== */
+/* Novo: a senha é o maior texto da tela, na fonte de largura fixa, e um toque a seleciona inteira.
+   Sem divisão em blocos: quem lê a tela digitaria um espaço que não existe */
+.acesso { max-width: 640px; }
+.acesso-itens { margin: 0; padding: 0; }
+.acesso-itens > div { padding: 14px 20px; border-top: 1px solid var(--rule); }
+.acesso-itens > div:first-child { border-top: 0; }
+.acesso-itens dt { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+.acesso-itens dd { margin: 2px 0 0; font-family: var(--font-mono); font-weight: 500; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.acesso-login { font-size: 18px; }
+.acesso-senha { font-size: 30px; line-height: 1.25; letter-spacing: .05em; }
+.acesso > .alert { margin: 0 20px 20px; }
+.acesso > .ui-card-footer { justify-content: flex-start; }
+@media (max-width: 639.98px) {
+  .acesso-itens > div { padding: 14px 16px; }
+  .acesso-senha { font-size: 28px; }
+  .acesso > .alert { margin: 0 16px 16px; }
+  .acesso > .ui-card-footer .btn { width: 100%; }
+}
+
 /* ===================== Configurações da conta (Identity Manage) ===================== */
 /* Páginas do Manage que não foram redesenhadas (2FA, dados pessoais) ganham respiro dentro do card */
 .manage-card:not(:has(> .ui-card-header)) { padding: var(--s-5); }
@@ -580,6 +637,12 @@ body.folha-venda-aberta { overflow: hidden; }
   /* Recusar aberto com uma linha só na tabela: o form some e a coluna encolheria até o "Manter". O painel garante
      largura parecida com a do form fechado (a coluna não pula) */
   .acoes-col .confirmar-painel { min-width: 18rem; }
+}
+/* Novo (HF-016): no celular, a área de ações de Solicitações ocupa a linha toda (Aprovar e Recusar lado a lado) */
+@media (max-width: 639.98px) {
+  .acoes-col .fila-acoes { flex: 1; min-width: 0; }
+  /* Com mais de uma função, o seletor e o Aprovar ficam empilhados na largura toda, e o Recusar logo abaixo */
+  .acoes-col .fila-acoes > form:has(> select) { display: grid; gap: 8px; flex: 1 1 100%; }
 }
 /* Novo (HF-017): o painel do Recusar herdava o nowrap da .acoes-col; o texto e o botão "Recusar o cadastro de ..."
    saíam do cartão (no desktop e no celular). Dentro da célula eles quebram linha, alinhados à esquerda */
