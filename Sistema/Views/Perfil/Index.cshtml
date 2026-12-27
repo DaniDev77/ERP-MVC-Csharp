@@ -30,7 +30,7 @@ else if (Model == null)
     <div class="ui-card confirm-card">
         <partial name="_EmptyState" model='new EmptyState {
             Imagem = "~/img/vazio-equipe.svg", Titulo = "Falta completar o cadastro",
-            Texto = "Sua conta já existe, mas ainda não tem dados de usuário no sistema. Complete o cadastro para vender ou comprar.",
+            Texto = "Sua conta já existe, mas ainda não tem dados de usuário no sistema. Complete o cadastro para comprar.",
             AcaoTexto = "Completar cadastro", AcaoUrl = Url.Action("Create", "Usuario"), AcaoIcone = "id" }' />
     </div>
 }
@@ -53,8 +53,9 @@ else
         <div class="alert alert-warning perfil-aviso" role="status">
             @Html.Raw(Icones.Get("espera"))
             <div>
-                <strong>Sua função ainda não foi liberada.</strong>
-                <span class="alert-texto">Um administrador define se você é vendedor ou comprador. Até lá, venda e compra ficam bloqueadas.</span>
+                @* Alterado (HF-021): cliente não vira vendedor; o texto fala só de compras *@
+                <strong>Seu cadastro ainda não foi liberado.</strong>
+                <span class="alert-texto">Um administrador ainda precisa liberar o seu cadastro. Até lá, as compras ficam bloqueadas.</span>
             </div>
         </div>
     }
@@ -80,7 +81,8 @@ else
         <section class="config-secao" aria-labelledby="titulo-acesso">
             <div class="config-head">
                 <h2 id="titulo-acesso">Acesso à conta</h2>
-                <p>Troque o e-mail ou a senha de login. A senha é guardada de forma protegida pelo sistema de acesso.</p>
+                @* Alterado (HF-021): sem prometer a troca de e-mail, que a equipe não faz *@
+                <p>Veja os dados de acesso e troque a sua senha. Ela é guardada de forma protegida.</p>
             </div>
             <div class="config-painel">
                 @* Links do Identity intactos (asp-area e asp-page) *@
