@@ -56,7 +56,7 @@
     <nav class="v-topo" aria-label="Principal">
         <a href="#catalogo">Produtos</a>
         <a href="#sistema">O Sistema</a>
-        <a class="v-entrar" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
+        <a asp-area="Identity" asp-page="/Account/Login">Entrar</a>
         @* Alterado: "Criar conta" perde o fundo cheio. A única ação cheia da primeira tela é "Ver os produtos" *@
         <a class="btn v-criar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
         <button type="button" class="icon-btn v-tema" data-tema-alternar aria-pressed="false" aria-label="Usar tema escuro">
@@ -369,7 +369,7 @@
                    RF2: o primeiro passo cita o nome e o CPF. Sem essa etapa (Usuario/Create) não existe solicitação
                    para o administrador aprovar, e quem parasse na conta ficaria esperando à toa *@
                 <ol role="list">
-                    <li>Você cria a conta com o seu e-mail e completa o cadastro com nome e CPF.</li>
+                    <li>Você cria a conta com o seu <span class="text-nowrap">e-mail</span> e completa o cadastro com nome e CPF.</li>
                     <li>Um administrador da loja aprova o cadastro.</li>
                     <li>Seu pedido entra na fila, e a loja confirma.</li>
                 </ol>
