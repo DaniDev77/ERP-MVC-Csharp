@@ -1,7 +1,9 @@
 @model IEnumerable<Sistema.Models.Usuario>
 
+@* Alterado (HF-021): a tela agora é a lista de clientes. O controller já devolve só quem não é da equipe (nada é filtrado
+   aqui); outras funções e cadastros sem função continuam na lista, com o selo de cada um *@
 @{
-    ViewData["Title"] = "Usuários";
+    ViewData["Title"] = "Clientes";
     var lista = Model.OrderBy(u => u.FuncaoId != null).ThenBy(u => u.Name).ToList();
     var aguardando = lista.Count(u => u.FuncaoId == null);
     @* Novo (auditoria A1/A6, HF-016): solicitações de cadastro e a conta de acesso de cada usuário (e-mail + confirmação) *@
@@ -9,6 +11,13 @@
     var contas = ViewBag.Contas as Dictionary<Guid, ContaAcesso> ?? new();
 }
 
+@* Alterado (HF-021): título e apoio falam de clientes, e o botão ao lado leva a quem trabalha na loja *@
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Clientes", Descricao = "Quem compra na loja.",
+    SecundariaTexto = "Vendedores e ADMs", SecundariaUrl = Url.Action("Index", "Equipe"), SecundariaIcone = "id",
+    AcaoTexto = "Novo cliente", AcaoUrl = Url.Action("Create") }' />
+
+@* Alterado (HF-021): o aviso desceu para baixo do título, como nas outras telas *@
 @if (solicitacoes > 0)
 {
     @* Novo (HF-016): cadastros pedidos pelas próprias pessoas ficam numa lista à parte até o ADM aprovar *@
@@ -16,14 +25,10 @@
         @Html.Raw(Icones.Get("espera"))
         <div>
             <strong>@solicitacoes @(solicitacoes == 1 ? "solicitação de cadastro aguarda" : "solicitações de cadastro aguardam") você</strong>
-            <span class="alert-texto"><a asp-action="Solicitacoes">Ver solicitações</a> para aprovar com a função certa ou recusar.</span>
+            <span class="alert-texto"><a asp-action="Solicitacoes">Ver solicitações</a> para aprovar ou recusar.</span>
         </div>
     </div>
 }
-
-<partial name="_PageHeader" model='new PageHeader {
-    Titulo = "Usuários", Descricao = "Quem usa o sistema e a função de cada um. Só o administrador define a função.", Icone = "usuarios",
-    AcaoTexto = "Novo usuário", AcaoUrl = Url.Action("Create") }' />
 
 @if (aguardando > 0)
 {
@@ -32,7 +37,7 @@
         @Html.Raw(Icones.Get("espera"))
         <div>
             <strong>@aguardando @(aguardando == 1 ? "conta aguarda" : "contas aguardam") liberação</strong>
-            <span class="alert-texto">Defina a função (vendedor ou padrão) para que a pessoa comece a usar o sistema.</span>
+            <span class="alert-texto">Defina a função para a pessoa começar a usar o sistema.</span>
         </div>
     </div>
 }
@@ -41,19 +46,19 @@
     @if (!lista.Any())
     {
         <partial name="_EmptyState" model='new EmptyState {
-            Imagem = "~/img/vazio-equipe.svg", Titulo = "Nenhum usuário cadastrado",
-            Texto = "Cadastre quem vai vender ou comprar. Cada pessoa também pode criar a própria conta e aguardar a liberação.",
-            AcaoTexto = "Cadastrar primeiro usuário", AcaoUrl = Url.Action("Create") }' />
+            Imagem = "~/img/vazio-equipe.svg", Titulo = "Nenhum cliente cadastrado",
+            Texto = "Cadastre os clientes da loja. Cada pessoa também pode criar a própria conta e pedir o cadastro.",
+            AcaoTexto = "Cadastrar primeiro cliente", AcaoUrl = Url.Action("Create") }' />
     }
     else
     {
         <div class="toolbar">
             <div class="busca input-icon">
                 @Html.Raw(Icones.Get("buscar"))
-                <input type="search" class="form-control" placeholder="Buscar por nome, e-mail ou CPF" aria-label="Buscar usuários"
+                <input type="search" class="form-control" placeholder="Buscar por nome, e-mail ou CPF" aria-label="Buscar clientes"
                        data-filtro-alvo="#tabelaUsuarios" data-filtro-vazio="#semUsuarios" data-filtro-contagem="#contagemUsuarios" />
             </div>
-            <span class="toolbar-info" id="contagemUsuarios" data-singular="usuário" data-plural="usuários" aria-live="polite">@lista.Count @(lista.Count == 1 ? "usuário" : "usuários")</span>
+            <span class="toolbar-info" id="contagemUsuarios" data-singular="cliente" data-plural="clientes" aria-live="polite">@lista.Count @(lista.Count == 1 ? "cliente" : "clientes")</span>
         </div>
 
         <div class="table-wrap">
@@ -87,11 +92,6 @@
                             <td data-label="CPF" class="mono">@u.CPF</td>
                             <td data-label="Função">
                                 @Html.Raw(Pilulas.Funcao(u.FuncaoId, u.Funcao?.Name))
-                                @* Novo (HF-016): ADM/Vendedor com e-mail pendente está com o acesso pausado até confirmar *@
-                                @if (conta != null && !conta.EmailConfirmado && Sistema.Authorization.Politicas.ExigeEmailConfirmado(u.FuncaoId))
-                                {
-                                    <span class="pill pill-alerta">E-mail não confirmado</span>
-                                }
                             </td>
                             <td class="acoes-col">
                                 <div class="row-actions">
@@ -113,7 +113,7 @@
             </table>
             <div class="sem-resultado" id="semUsuarios" hidden>
                 <img src="~/img/vazio-busca.svg" alt="" width="120" height="85" />
-                Nenhum usuário encontrado para essa busca.
+                Nenhum cliente encontrado para essa busca.
             </div>
         </div>
     }

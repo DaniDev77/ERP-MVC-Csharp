@@ -1,12 +1,19 @@
 @model Sistema.Models.Usuario
 
+@* Alterado (HF-021): textos separados para cliente e equipe. O servidor recusa excluir quem tem histórico (a tela dizia o
+   contrário), e só a pessoa da equipe sai junto com a conta de acesso *@
 @{
-    ViewData["Title"] = "Excluir usuário";
+    var daEquipe = Sistema.Authorization.Politicas.EhEquipe(Model.FuncaoId);
+    var titulo = daEquipe ? "Excluir da equipe" : "Excluir cliente";
+    ViewData["Title"] = titulo;
+    // O menu marca a seção de onde a pessoa veio (ver _Layout)
+    if (daEquipe) { ViewData["MenuAtivo"] = "Equipe"; }
+    var voltarUrl = daEquipe ? Url.Action("Index", "Equipe") : Url.Action("Index");
 }
 
 <partial name="_PageHeader" model='new PageHeader {
-    Titulo = "Excluir usuário", Descricao = "A pessoa perde o acesso ao sistema. Vendas e compras já registradas continuam no histórico.",
-    VoltarTexto = "Usuários", VoltarUrl = Url.Action("Index") }' />
+    Titulo = titulo, Descricao = "Só dá para excluir quem não tem pedidos, compras ou vendas.",
+    VoltarTexto = daEquipe ? "Vendedores e ADMs" : "Clientes", VoltarUrl = voltarUrl }' />
 
 <div class="ui-card danger-card confirm-card">
     <div class="object-header">
@@ -21,21 +28,40 @@
     <div asp-validation-summary="ModelOnly" class="alert alert-danger m-4 mb-0" role="alert"></div>
 
     <dl class="detail-grid">
-        <div><dt>@Html.Raw(Icones.Get("email"))E-mail</dt><dd>@Model.Email</dd></div>
+        <div><dt>@Html.Raw(Icones.Get("email"))@(daEquipe ? "Login" : "E-mail")</dt><dd>@Model.Email</dd></div>
         <div><dt>@Html.Raw(Icones.Get("documento"))CPF</dt><dd class="mono">@Model.CPF</dd></div>
-        <div><dt>@Html.Raw(Icones.Get("funcoes"))Função</dt><dd>@(Model.Funcao?.Name ?? "Aguardando liberação")</dd></div>
+        <div><dt>@Html.Raw(Icones.Get("funcoes"))Função</dt><dd>@(Model.Funcao?.Name != null ? Visual.NomeFuncao(Model.Funcao.Name) : "Aguardando liberação")</dd></div>
     </dl>
+
+    @if (daEquipe && Model.DesativadoEm == null)
+    {
+        @* Novo (HF-021): desativar resolve quase sempre, mantém o histórico e tem volta *@
+        <div class="alert alert-info">
+            @Html.Raw(Icones.Get("info"))
+            <div>
+                <strong>Só quer tirar o acesso?</strong>
+                <span class="alert-texto">Desative em <a href="@voltarUrl">Vendedores e ADMs</a>: o histórico fica, e você pode reativar depois.</span>
+            </div>
+        </div>
+    }
 
     <div class="danger-zone" role="alert">
         @Html.Raw(Icones.Get("alerta"))
         <div>
             <strong>Esta ação não pode ser desfeita.</strong>
-            <p><b>@Model.Name</b> perde o acesso ao sistema.</p>
+            @if (daEquipe)
+            {
+                <p><b>@Model.Name</b> perde o acesso: a conta de login também é apagada.</p>
+            }
+            else
+            {
+                <p>O cadastro de <b>@Model.Name</b> é apagado. Se a pessoa tem conta de login, a conta continua existindo.</p>
+            }
         </div>
     </div>
 
     <form asp-action="Delete" asp-route-usuarioid="@Model.UsuarioId" class="ui-card-footer mt-4">
-        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-danger">@Html.Raw(Icones.Get("excluir"))<span>Excluir usuário</span></button>
+        <a href="@voltarUrl" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">@Html.Raw(Icones.Get("excluir"))<span>@titulo</span></button>
     </form>
 </div>

@@ -1,12 +1,25 @@
 @model Sistema.Models.Usuario
+@using System.Security.Claims
 
+@* Alterado (HF-021): a mesma tela edita clientes e gente da equipe. ViewBag.DaEquipe (o que está gravado, não o que foi
+   digitado) decide o título, para onde voltar e o cartão da direita *@
 @{
-    ViewData["Title"] = "Editar usuário";
+    var daEquipe = ViewBag.DaEquipe == true;
+    var titulo = daEquipe ? "Editar pessoa da equipe" : "Editar cliente";
+    ViewData["Title"] = titulo;
+    // O menu marca a seção de onde a pessoa veio (ver _Layout)
+    if (daEquipe) { ViewData["MenuAtivo"] = "Equipe"; }
     var contaEmail = (string?)ViewBag.ContaEmail;
+    var voltarUrl = daEquipe ? Url.Action("Index", "Equipe") : Url.Action("Index");
+    var funcoes = (ViewData["FuncaoId"] as SelectList)?.ToList() ?? new List<SelectListItem>();
+    // Corrigido (QA R2-03): a pessoa editada é quem está logado? Compara a conta do cadastro com a da sessão
+    var souEu = Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var minhaConta) && Model.AppUserId == minhaConta;
+    // Corrigido (QA R2-06): depois de um erro, Model.Funcao vem vazio e o selo virava "Sem Nome"; o nome sai da lista de funções
+    var nomeFuncao = Model.Funcao?.Name ?? funcoes.FirstOrDefault(f => f.Value == Model.FuncaoId?.ToString())?.Text;
 }
 
 <partial name="_PageHeader" model='new PageHeader {
-    Titulo = "Editar usuário", VoltarTexto = "Usuários", VoltarUrl = Url.Action("Index"),
+    Titulo = titulo, VoltarTexto = daEquipe ? "Vendedores e ADMs" : "Clientes", VoltarUrl = voltarUrl,
     SecundariaTexto = "Ver ficha", SecundariaUrl = Url.Action("Details", new { usuarioid = Model.UsuarioId }), SecundariaIcone = "olho" }' />
 
 <div class="row g-4 align-items-start">
@@ -17,7 +30,11 @@
                 <div class="object-header-texto">
                     <h2>@Model.Name</h2>
                     <div class="object-header-meta">
-                        @Html.Raw(Pilulas.Funcao(Model.FuncaoId, Model.Funcao?.Name))
+                        @* Erro por deixar a função em branco: sem selo, para não dizer "Aguardando liberação" de quem já tem função *@
+                        @if (Model.FuncaoId != null || ViewData.ModelState.IsValid)
+                        {
+                            @Html.Raw(Pilulas.Funcao(Model.FuncaoId, nomeFuncao))
+                        }
                         <span>@Html.Raw(Icones.Get("id"))Código @Model.UsuarioId</span>
                     </div>
                 </div>
@@ -32,24 +49,32 @@
                 <div class="form-section-head">
                     @* Tom neutro (slate) no lugar do antigo violeta *@
                     <h2><span class="bubble bubble-sm bubble-slate" aria-hidden="true">@Html.Raw(Icones.Get("funcoes"))</span>Função</h2>
-                    <p>Você não pode trocar a sua própria função.</p>
+                    @if (souEu)
+                    {
+                        <p>Você não pode trocar a sua própria função.</p>
+                    }
                 </div>
                 <div>
                     <label asp-for="FuncaoId" class="form-label">Função</label>
                     <div class="input-icon">
                         @Html.Raw(Icones.Get("funcoes"))
-                        <select asp-for="FuncaoId" class="form-select" asp-items="ViewBag.FuncaoId">
+                        <select asp-for="FuncaoId" class="form-select">
                             <option value="">Escolha uma função</option>
+                            @* Alterado (HF-021): nomes em caixa normal, como nos selos (o banco guarda em maiúsculas) *@
+                            @foreach (var f in funcoes)
+                            {
+                                <option value="@f.Value">@Visual.NomeFuncao(f.Text)</option>
+                            }
                         </select>
                     </div>
-                    <span class="form-text">Vendedor registra vendas. Padrão compra produtos. ADM controla o sistema.</span>
+                    <span class="form-text">@(daEquipe ? "Vendedor registra vendas. ADM controla tudo." : "O cliente faz compras e acompanha os próprios pedidos.")</span>
                     <span asp-validation-for="FuncaoId" class="text-danger"></span>
                 </div>
             </section>
 
             <div class="ui-card-footer">
                 <a asp-action="Delete" asp-route-usuarioid="@Model.UsuarioId" class="btn btn-ghost-danger esquerda-btn">@Html.Raw(Icones.Get("excluir"))<span>Excluir</span></a>
-                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                <a href="@voltarUrl" class="btn btn-secondary">Cancelar</a>
                 <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>Salvar alterações</span></button>
             </div>
         </form>
@@ -62,8 +87,15 @@
                 <h2 class="ui-card-title"><span class="bubble bubble-sm bubble-info" aria-hidden="true">@Html.Raw(Icones.Get("link"))</span>Conta de acesso</h2>
             </div>
             <div class="ui-card-body">
-                @if (contaEmail != null)
+                @if (daEquipe)
                 {
+                    @* Novo (HF-021): o servidor recusa o vínculo por e-mail para quem é da equipe; o caminho é a tela Equipe *@
+                    <p class="text-2">Senha, conversão e desativação ficam em Vendedores e ADMs.</p>
+                    <a class="btn btn-secondary w-100" href="@voltarUrl">@Html.Raw(Icones.Get("id"))<span>Abrir Vendedores e ADMs</span></a>
+                }
+                else if (contaEmail != null)
+                {
+                    @* Alterado (HF-021): saiu o aviso "E-mail não confirmado", que só valia para ADM e Vendedor *@
                     <div class="alert alert-success mb-0">
                         @Html.Raw(Icones.Get("check"))
                         <div>
@@ -71,17 +103,6 @@
                             <span class="mono alert-texto">@contaEmail</span>
                         </div>
                     </div>
-                    @* Novo (auditoria A1, HF-016): ADM e Vendedor só funcionam com o e-mail da conta confirmado *@
-                    @if (ViewBag.ContaEmailConfirmado != true)
-                    {
-                        <div class="alert alert-warning mt-3 mb-0">
-                            @Html.Raw(Icones.Get("alerta"))
-                            <div>
-                                <strong>E-mail não confirmado</strong>
-                                <span class="alert-texto">Para ser ADM ou Vendedor, a pessoa precisa confirmar o e-mail da conta. Até lá, o acesso dessas funções fica pausado.</span>
-                            </div>
-                        </div>
-                    }
                 }
                 else
                 {

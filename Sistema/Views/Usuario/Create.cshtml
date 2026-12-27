@@ -1,15 +1,18 @@
 @model Sistema.Models.Usuario
 
+@* Alterado (HF-021): a tela fala só de clientes. Vendedor e ADM nascem na tela Equipe *@
 @{
     var admin = ViewBag.PodeDefinirFuncao == true;
-    ViewData["Title"] = admin ? "Novo usuário" : "Completar cadastro";
+    ViewData["Title"] = admin ? "Novo cliente" : "Completar cadastro";
+    // Funções que o ADM pode dar aqui (o servidor já tirou ADM e Vendedor)
+    var funcoes = (ViewData["FuncaoId"] as SelectList)?.ToList() ?? new List<SelectListItem>();
 }
 
 <partial name="_PageHeader" model='new PageHeader {
     Titulo = (string)ViewData["Title"]!,
-    Descricao = admin ? "Cadastre a pessoa e defina a função dela. A conta de acesso pode ser vinculada depois, pelo e-mail."
-                      : "Preencha seus dados. Depois um administrador libera a sua função.",
-    VoltarTexto = admin ? "Usuários" : "Meu perfil",
+    Descricao = admin ? "Cadastre quem compra na loja. Para vendedor ou ADM, use Vendedores e ADMs."
+                      : "Preencha seus dados. Depois um administrador libera as compras.",
+    VoltarTexto = admin ? "Clientes" : "Meu perfil",
     VoltarUrl = admin ? Url.Action("Index") : Url.Action("Index", "Perfil") }' />
 
 <form asp-action="Create" class="ui-card form-card">
@@ -21,7 +24,10 @@
         <div class="form-section-head">
             @* Tom neutro (slate) no lugar do antigo violeta *@
             <h2><span class="bubble bubble-sm bubble-slate" aria-hidden="true">@Html.Raw(Icones.Get("funcoes"))</span>Acesso ao sistema</h2>
-            <p>A função define o que a pessoa pode fazer.</p>
+            @if (admin)
+            {
+                <p>A função define o que a pessoa pode fazer.</p>
+            }
         </div>
         <div>
             @if (admin)
@@ -29,21 +35,29 @@
                 <label asp-for="FuncaoId" class="form-label">Função</label>
                 <div class="input-icon">
                     @Html.Raw(Icones.Get("funcoes"))
-                    <select asp-for="FuncaoId" class="form-select" asp-items="ViewBag.FuncaoId">
-                        <option value="">Escolha uma função</option>
+                    @* Alterado (HF-021): com uma função só, ela já vem escolhida; com mais de uma, o ADM escolhe *@
+                    <select asp-for="FuncaoId" class="form-select">
+                        @if (funcoes.Count != 1)
+                        {
+                            <option value="">Escolha uma função</option>
+                        }
+                        @foreach (var f in funcoes)
+                        {
+                            <option value="@f.Value">@Visual.NomeFuncao(f.Text)</option>
+                        }
                     </select>
                 </div>
-                <span class="form-text">Vendedor registra vendas. Padrão compra produtos. ADM controla o sistema.</span>
+                <span class="form-text">O cliente faz compras e acompanha os próprios pedidos.</span>
                 <span asp-validation-for="FuncaoId" class="text-danger"></span>
             }
             else
             {
-                @* Alterado (HF-016): o envio vira uma solicitação que o ADM aprova; vendedor exige o e-mail confirmado *@
+                @* Alterado (HF-016 e HF-021): o envio vira uma solicitação que o ADM aprova, sempre como cliente *@
                 <div class="alert alert-info mb-0">
                     @Html.Raw(Icones.Get("espera"))
                     <div>
-                        <strong>Sua função será definida por um administrador.</strong>
-                        <span class="alert-texto">Até ele aprovar, você pode entrar, mas não consegue vender nem comprar. Para trabalhar como vendedor, confirme o e-mail da sua conta.</span>
+                        <strong>Um administrador da loja vai analisar o seu cadastro.</strong>
+                        <span class="alert-texto">Até ele aprovar, você pode entrar, mas não consegue comprar.</span>
                     </div>
                 </div>
             }
@@ -60,6 +74,6 @@
             <a asp-controller="Perfil" asp-action="Index" class="btn btn-secondary">Cancelar</a>
         }
         @* Alterado (HF-016): para quem não é ADM, o botão envia uma solicitação *@
-        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>@(admin ? "Cadastrar usuário" : "Enviar solicitação")</span></button>
+        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>@(admin ? "Cadastrar cliente" : "Enviar solicitação")</span></button>
     </div>
 </form>

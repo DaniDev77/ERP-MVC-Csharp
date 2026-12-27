@@ -1,17 +1,19 @@
 @model List<Sistema.Models.SolicitacaoPendente>
 
-@* Novo (auditoria A1/A6, HF-016): solicitações de cadastro aguardando o ADM. Visual provisório (padrões da lista de
-   usuários e da fila de pedidos); o acabamento fica com o frontend-senior.
-   Contratos: Aprovar e Recusar são forms irmãos (nunca aninhados), POST com anti-forgery, campos "solicitacaoId" e "funcaoId" *@
+@* Novo (auditoria A1/A6, HF-016): solicitações de cadastro aguardando o ADM.
+   Contratos: Aprovar e Recusar são forms irmãos (nunca aninhados), POST com anti-forgery, campos "solicitacaoId" e "funcaoId".
+   Alterado (HF-021, visual definitivo): quem pede cadastro é sempre cliente. Com exatamente uma função na lista, ela vai em
+   campo oculto e sobram os dois botões; com mais de uma, volta o seletor *@
 @{
     ViewData["Title"] = "Solicitações de cadastro";
-    var funcoes = ViewData["FuncaoId"] as SelectList;
+    var funcoes = (ViewData["FuncaoId"] as SelectList)?.ToList() ?? new List<SelectListItem>();
+    var funcaoUnica = funcoes.Count == 1 ? funcoes[0] : null;
 }
 
 <partial name="_PageHeader" model='new PageHeader {
     Titulo = "Solicitações de cadastro",
-    Descricao = "Pessoas que criaram a conta e pediram cadastro. O e-mail mostrado é o da conta de acesso. ADM e Vendedor exigem o e-mail confirmado.",
-    VoltarTexto = "Usuários", VoltarUrl = Url.Action("Index") }' />
+    Descricao = "Pessoas que criaram a conta e pediram cadastro. Confira os dados e aprove para liberar as compras.",
+    VoltarTexto = "Clientes", VoltarUrl = Url.Action("Index") }' />
 
 <div class="ui-card table-card">
     @if (!Model.Any())
@@ -19,7 +21,7 @@
         <partial name="_EmptyState" model='new EmptyState {
             Imagem = "~/img/tudo-certo.svg", Titulo = "Nenhuma solicitação aguardando",
             Texto = "Quando alguém criar a conta e enviar o cadastro, o pedido aparece aqui para você aprovar ou recusar.",
-            AcaoTexto = "Ver usuários", AcaoUrl = Url.Action("Index"), AcaoIcone = "usuarios" }' />
+            AcaoTexto = "Ver clientes", AcaoUrl = Url.Action("Index"), AcaoIcone = "usuarios" }' />
     }
     else
     {
@@ -51,7 +53,8 @@
                                         }
                                         else
                                         {
-                                            <span class="pill pill-alerta">E-mail não confirmado</span>
+                                            @* Alterado (HF-021): cinza, e não amarelo. Não impede aprovar nem pede nada do ADM *@
+                                            <span class="pill">E-mail não confirmado</span>
                                         }
                                     </div>
                                 </div>
@@ -63,14 +66,21 @@
                                 <div class="fila-acoes">
                                     <form asp-action="AprovarSolicitacao" method="post">
                                         <input type="hidden" name="solicitacaoId" value="@s.SolicitacaoCadastroId" />
-                                        <label class="visually-hidden" for="funcao-@s.SolicitacaoCadastroId">Função de @s.Name</label>
-                                        <select id="funcao-@s.SolicitacaoCadastroId" name="funcaoId" class="form-select" required>
-                                            <option value="">Escolha a função</option>
-                                            @foreach (var f in funcoes ?? Enumerable.Empty<SelectListItem>())
-                                            {
-                                                <option value="@f.Value">@Visual.NomeFuncao(f.Text)</option>
-                                            }
-                                        </select>
+                                        @if (funcaoUnica != null)
+                                        {
+                                            <input type="hidden" name="funcaoId" value="@funcaoUnica.Value" />
+                                        }
+                                        else
+                                        {
+                                            <label class="visually-hidden" for="funcao-@s.SolicitacaoCadastroId">Função de @s.Name</label>
+                                            <select id="funcao-@s.SolicitacaoCadastroId" name="funcaoId" class="form-select" required>
+                                                <option value="">Escolha a função</option>
+                                                @foreach (var f in funcoes)
+                                                {
+                                                    <option value="@f.Value">@Visual.NomeFuncao(f.Text)</option>
+                                                }
+                                            </select>
+                                        }
                                         <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>Aprovar<span class="visually-hidden"> o cadastro de @s.Name</span></span></button>
                                     </form>
                                     <details class="confirmar">
@@ -81,7 +91,8 @@
                                         <form asp-action="RecusarSolicitacao" method="post" class="confirmar-painel">
                                             <input type="hidden" name="solicitacaoId" value="@s.SolicitacaoCadastroId" />
                                             <p class="form-text">A solicitação é apagada e nenhum cadastro é criado. A pessoa pode enviar outra depois.</p>
-                                            <button type="submit" class="btn btn-danger">@Html.Raw(Icones.Get("fechar"))<span>Recusar o cadastro de @s.Name</span></button>
+                                            @* Alterado (QA R2-04): o nome fica só para o leitor de tela; com 150 letras o botão virava um bloco *@
+                                            <button type="submit" class="btn btn-danger">@Html.Raw(Icones.Get("fechar"))<span>Recusar o cadastro<span class="visually-hidden"> de @s.Name</span></span></button>
                                         </form>
                                     </details>
                                 </div>

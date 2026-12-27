@@ -36,12 +36,23 @@
             {
                 @* Novo (auditoria A6, HF-016): no cadastro próprio o e-mail é o da conta de acesso. Só leitura e sem "name":
                    o servidor ignora qualquer e-mail enviado e usa o da conta *@
-                <label class="form-label" for="emailDaConta">Email</label>
+                <label class="form-label" for="emailDaConta">E-mail</label>
                 <div class="input-icon">
                     @Html.Raw(Icones.Get("email"))
                     <input id="emailDaConta" class="form-control" value="@emailDaConta" readonly aria-describedby="emailDaConta-dica" />
                 </div>
                 <span class="form-text" id="emailDaConta-dica">É o e-mail da sua conta de acesso. Para trocar, use "Dados da conta".</span>
+            }
+            else if (ViewBag.DaEquipe == true)
+            {
+                @* Novo (contas internas da equipe): o e-mail da equipe é o login. Só leitura e sem "name": o servidor ignora
+                   qualquer valor enviado. Alterado (HF-021): dica dizendo para que serve e que não muda aqui *@
+                <label class="form-label" for="loginDaEquipe">Login da equipe</label>
+                <div class="input-icon">
+                    @Html.Raw(Icones.Get("email"))
+                    <input id="loginDaEquipe" class="form-control" value="@Model.Email" readonly aria-describedby="loginDaEquipe-dica" />
+                </div>
+                <span class="form-text" id="loginDaEquipe-dica">É com ele que a pessoa entra. Não pode ser trocado aqui.</span>
             }
             else
             {

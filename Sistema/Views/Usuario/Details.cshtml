@@ -1,11 +1,17 @@
 @model Sistema.Models.Usuario
 
+@* Alterado (HF-021): para quem é da equipe, a tela volta para Vendedores e ADMs e o texto de acesso aponta para lá *@
 @{
-    ViewData["Title"] = "Ficha do usuário";
+    var daEquipe = Sistema.Authorization.Politicas.EhEquipe(Model.FuncaoId);
+    var titulo = daEquipe ? "Ficha da pessoa" : "Ficha do cliente";
+    ViewData["Title"] = titulo;
+    // O menu marca a seção de onde a pessoa veio (ver _Layout)
+    if (daEquipe) { ViewData["MenuAtivo"] = "Equipe"; }
+    var voltarUrl = daEquipe ? Url.Action("Index", "Equipe") : Url.Action("Index");
 }
 
 <partial name="_PageHeader" model='new PageHeader {
-    Titulo = "Ficha do usuário", VoltarTexto = "Usuários", VoltarUrl = Url.Action("Index") }' />
+    Titulo = titulo, VoltarTexto = daEquipe ? "Vendedores e ADMs" : "Clientes", VoltarUrl = voltarUrl }' />
 
 <div class="row g-4 align-items-start">
     <div class="col-xl-8">
@@ -14,7 +20,8 @@
             <div class="object-header">
                 <span class="avatar avatar-xl" style="--h: @Visual.Matiz(Model.Name)" aria-hidden="true">@Visual.Iniciais(Model.Name)</span>
                 <div class="object-header-texto">
-                    <h1>@Model.Name</h1>
+                    @* Alterado: h2, porque o h1 da página é o do cabeçalho (o visual é o mesmo) *@
+                    <h2>@Model.Name</h2>
                     <div class="object-header-meta">
                         @Html.Raw(Pilulas.Funcao(Model.FuncaoId, Model.Funcao?.Name))
                         <span>@Html.Raw(Icones.Get("email"))@Model.Email</span>
@@ -23,14 +30,14 @@
             </div>
             <dl class="detail-grid">
                 <div><dt>@Html.Raw(Icones.Get("id"))Código</dt><dd class="mono">@Model.UsuarioId</dd></div>
-                <div><dt>@Html.Raw(Icones.Get("email"))E-mail</dt><dd>@Model.Email</dd></div>
+                <div><dt>@Html.Raw(Icones.Get("email"))@(daEquipe ? "Login" : "E-mail")</dt><dd>@Model.Email</dd></div>
                 <div><dt>@Html.Raw(Icones.Get("telefone"))Telefone</dt><dd>@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</dd></div>
                 <div><dt>@Html.Raw(Icones.Get("documento"))CPF</dt><dd class="mono">@Model.CPF</dd></div>
                 <div><dt>@Html.Raw(Icones.Get("funcoes"))Função</dt><dd>@(Model.Funcao?.Name != null ? Visual.NomeFuncao(Model.Funcao.Name) : "Aguardando liberação")</dd></div>
             </dl>
             <div class="ui-card-footer">
                 <a asp-action="Delete" asp-route-usuarioid="@Model.UsuarioId" class="btn btn-ghost-danger esquerda-btn">@Html.Raw(Icones.Get("excluir"))<span>Excluir</span></a>
-                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+                <a href="@voltarUrl" class="btn btn-secondary">Voltar</a>
                 <a asp-action="Edit" asp-route-usuarioid="@Model.UsuarioId" class="btn btn-primary">@Html.Raw(Icones.Get("editar"))<span>Editar</span></a>
             </div>
         </section>
@@ -41,7 +48,12 @@
             <div class="ui-card-body">
                 <span class="bubble @(Model.AppUserId == null ? "bubble-warning" : "bubble-success") mb-3" aria-hidden="true">@Html.Raw(Icones.Get(Model.AppUserId == null ? "espera" : "link"))</span>
                 <h2 class="ui-card-title mb-2">Acesso</h2>
-                @if (Model.AppUserId == null)
+                @if (daEquipe)
+                {
+                    <p class="text-2">Senha, conversão e desativação ficam em Vendedores e ADMs.</p>
+                    <a class="btn btn-secondary w-100" href="@voltarUrl">@Html.Raw(Icones.Get("id"))<span>Abrir Vendedores e ADMs</span></a>
+                }
+                else if (Model.AppUserId == null)
                 {
                     <p class="text-2 mb-0">Esta pessoa ainda não tem conta de acesso vinculada. Vincule pela edição, usando o e-mail da conta.</p>
                 }
