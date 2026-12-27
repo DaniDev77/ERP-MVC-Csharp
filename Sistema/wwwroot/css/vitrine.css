@@ -160,10 +160,11 @@ body.vitrine {
 .v-capa-foto { position: relative; overflow: hidden; height: min(118vw, 36rem); container-type: inline-size; }
 .v-capa-quadro { position: absolute; inset: auto 0 0 0; aspect-ratio: 896 / 1060; }
 /* O número de produtos impresso na etiqueta em branco da foto. A tinta é a mesma nos dois temas,
-   porque o amarelo de baixo é da fotografia. Decorativo: a contagem de verdade está no catálogo */
+   porque o amarelo de baixo é da fotografia. Decorativo: a contagem de verdade está no catálogo.
+   O piso de 11px é para a tela de 320px, onde três dígitos encostavam na borda da etiqueta com 12px */
 .v-etiqueta-viva {
   position: absolute; left: 67.2%; top: 84.1%; translate: -50% -50%;
-  color: var(--on-tag); font-size: max(0.75rem, 3.35cqi); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
+  color: var(--on-tag); font-size: max(0.6875rem, 3.35cqi); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
 }
 @media (min-width: 1100px) {
   .v-capa { --v-capa-larg: min(48.9vw, 60rem); display: grid; grid-template-columns: minmax(0, 1fr) var(--v-capa-larg); }
