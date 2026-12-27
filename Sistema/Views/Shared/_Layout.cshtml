@@ -21,8 +21,11 @@
     var primeiroNomeTopo = nomeTopo.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? nomeTopo;
 
     // Marca a seção da página atual (pelo controller e, quando informada, pela action)
+    // Novo (HF-021): Editar, Ficha e Excluir de alguém da equipe ficam no UsuarioController, mas pertencem a "Vendedores e
+    // ADMs". A view diz isso em ViewData["MenuAtivo"]; sem ele, vale o controller, como antes
+    var secaoAtual = ViewData["MenuAtivo"] as string ?? (string?)ViewContext.RouteData.Values["controller"];
     bool EhAtivo(string controller, string? action = null) =>
-        string.Equals((string?)ViewContext.RouteData.Values["controller"], controller, StringComparison.OrdinalIgnoreCase)
+        string.Equals(secaoAtual, controller, StringComparison.OrdinalIgnoreCase)
         && (action == null || string.Equals((string?)ViewContext.RouteData.Values["action"], action, StringComparison.OrdinalIgnoreCase));
 
     // Item do menu: ícone + texto; a seção atual leva a classe "ativo" e aria-current
@@ -46,7 +49,9 @@
     <link rel="icon" href="~/img/logo.svg" type="image/svg+xml" />
     @* Fonte Geist local (D2 e parecer R3). Mesmo endereço do @font-face do base.css (sem asp-append-version, para não
        baixar duas vezes); crossorigin é obrigatório em fonte *@
-    <link rel="preload" href="~/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    @* Corrigido (QA R2-08): o "!" tira o código que o MapStaticAssets põe no nome do arquivo. O endereço fica igual ao do
+       base.css; com o código, a fonte baixava duas vezes *@
+    <!link rel="preload" href="@Url.Content("~/fonts/geist/Geist-Variable.woff2")" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @* Design system próprio, em camadas: tokens → base → componentes → casca → páginas *@
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
@@ -125,8 +130,13 @@
                     @Html.Raw(Item("Produto", "Index", "Produtos", "produtos"))
                     @Html.Raw(Item("Fonecedor", "Index", "Fornecedores", "fornecedores"))
                     @Html.Raw(Item("TipoProduto", "Index", "Tipos de produto", "tipos"))
+                    @* Alterado (HF-021): "Usuários" virou "Clientes" e saiu do grupo Equipe, porque a lista não traz mais
+                       ADM nem vendedor. O endereço (/Usuario) é o mesmo *@
+                    @Html.Raw(Item("Usuario", "Index", "Clientes", "usuarios"))
                     <div class="nav-grupo">Equipe</div>
-                    @Html.Raw(Item("Usuario", "Index", "Usuários", "usuarios"))
+                    @* Novo (contas internas): cadastro de vendedores e ADMs. HF-019: nome definitivo, com ícone de crachá
+                       (a chave é o ícone das senhas) *@
+                    @Html.Raw(Item("Equipe", "Index", "Vendedores e ADMs", "id"))
                     @Html.Raw(Item("Funcao", "Index", "Funções", "funcoes"))
                 }
                 @if (logado)

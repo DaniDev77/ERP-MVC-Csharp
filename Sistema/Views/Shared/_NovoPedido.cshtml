@@ -100,7 +100,8 @@
                     @Html.Raw(Icones.Get("id"))
                     <input asp-for="Comprador" class="form-control" placeholder="CPF ou código do cliente" autocomplete="off" autofocus aria-describedby="dicaComprador" />
                 </div>
-                <span class="form-text" id="dicaComprador">Só clientes com a função Padrão podem comprar. Use o CPF ou o código da lista de usuários.</span>
+                @* Alterado (QA R2-07): a tela "Usuários" agora se chama "Clientes" *@
+                <span class="form-text" id="dicaComprador">Só clientes com a função Usuário Padrão podem comprar. Use o CPF ou o código da lista de clientes.</span>
                 <span asp-validation-for="Comprador" class="text-danger"></span>
             </div>
         }

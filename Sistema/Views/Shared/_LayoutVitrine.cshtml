@@ -21,8 +21,11 @@
     // impede a prévia de link do WhatsApp e do Telegram, que é por onde uma loja divulga.
     // O cartão mostra a foto e a marca e NENHUM preço ou produto, de propósito: a prévia não pode
     // publicar o catálogo num grupo de mensagens.
+    // Alterado (home com as fotos novas, RF6): a prévia passa a usar o og-loja-balcao.jpg (1200×630), com a
+    // foto nova da capa. O nome é outro de propósito: WhatsApp e Telegram guardam a imagem pelo endereço, e
+    // com o mesmo nome a foto antiga continuaria aparecendo
     // Endereço absoluto: Open Graph não aceita caminho relativo
-    var urlImagemOg = urlPublica + "/img/vitrine/og-home.jpg";
+    var urlImagemOg = urlPublica + "/img/vitrine/og-loja-balcao.jpg";
     var titulo = (ViewData["Title"] as string) ?? "Controle de vendas e estoque para lojas";
     var descricao = (ViewData["Descricao"] as string) ?? "";
 }
@@ -55,7 +58,8 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Foto antiga do balcão de um armazém brasileiro, ao lado do nome Sistema" />
+    @* Alterado (home com as fotos novas, RF6): a descrição acompanha a imagem nova *@
+    <meta property="og:image:alt" content="Balcão de madeira de uma mercearia, com uma etiqueta amarela, ao lado do nome Sistema" />
     @* Com imagem de 1200×630 o cartão grande é o certo; sem a meta, o padrão seria o cartão pequeno *@
     <meta name="twitter:card" content="summary_large_image" />
     @* Aplica o tema salvo antes de pintar (arquivo próprio: a CSP não aceita script inline) *@
@@ -63,7 +67,9 @@
     <link rel="icon" href="~/img/logo.svg" type="image/svg+xml" />
     @* Alterado (redesign B, D2 e parecer R3): fonte Geist local, a mesma das outras cascas (o cache vale ao ir para o login);
        mesmo endereço do @font-face, com crossorigin *@
-    <link rel="preload" href="~/fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    @* Corrigido (QA R2-08): o "!" tira o código que o MapStaticAssets põe no nome do arquivo. O endereço fica igual ao do
+       base.css; com o código, a fonte baixava duas vezes *@
+    <!link rel="preload" href="@Url.Content("~/fonts/geist/Geist-Variable.woff2")" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @* Design system do app (os fragmentos da vitrine usam as classes reais) e, por último, o CSS próprio da vitrine *@
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
