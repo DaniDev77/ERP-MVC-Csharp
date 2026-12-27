@@ -1,0 +1,86 @@
+@model Sistema.Models.ConverterMembroViewModel
+
+@* Novo (contas internas da equipe): troca o e-mail antigo pelo login @sistema.local, na mesma conta.
+   Contratos: POST com anti-forgery; campos UsuarioId (hidden), Login (só o nome) e, quando é o próprio ADM, SenhaAtual.
+   Alterado (HF-019, visual definitivo): dois textos, um para outra pessoa e um para o próprio ADM, que mantém a senha *@
+@{
+    var pessoa = (Sistema.Models.MembroEquipe)ViewBag.Pessoa;
+    var titulo = pessoa.EhVoce ? "Converter minha conta" : "Converter conta";
+    ViewData["Title"] = titulo;
+    // Senha atual errada: o foco vai para ela (o login já foi aceito)
+    var focoSenha = ViewData.ModelState["SenhaAtual"]?.Errors.Count > 0 && !(ViewData.ModelState["Login"]?.Errors.Count > 0);
+}
+
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = titulo,
+    Descricao = pessoa.EhVoce
+        ? "Você passa a entrar com o login da equipe. A senha e o histórico não mudam."
+        : $"{pessoa.Name} passa a entrar com o login da equipe. As vendas e o histórico não mudam.",
+    VoltarTexto = "Vendedores e ADMs", VoltarUrl = Url.Action("Index") }' />
+
+<form asp-action="Converter" class="ui-card form-card" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger m-4 mb-0" role="alert"></div>
+    <input type="hidden" asp-for="UsuarioId" />
+    <section class="form-section">
+        <div class="form-section-head">
+            <h2>Login novo</h2>
+            @if (pessoa.Login == null)
+            {
+                <p>Ainda não tem conta de acesso.</p>
+            }
+            else
+            {
+                <p>@(pessoa.EhVoce ? "Hoje você entra" : "Hoje entra") com <strong>@pessoa.Login</strong>. Depois de converter, esse e-mail deixa de valer.</p>
+            }
+        </div>
+        <div class="form-grid">
+            <div>
+                <label asp-for="Login" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Login" class="form-control" autocapitalize="none" spellcheck="false" placeholder="maria" aria-describedby="login-dominio login-dica erro-login" autofocus="@(!focoSenha)" />
+                    <span class="input-group-text" id="login-dominio">@@@Sistema.Authorization.Politicas.DominioInterno</span>
+                </div>
+                <span class="form-text" id="login-dica">Digite só o nome. Use letras sem acento, números, ponto, hífen ou sublinhado.</span>
+                <span asp-validation-for="Login" class="text-danger" id="erro-login"></span>
+            </div>
+            @if (pessoa.EhVoce)
+            {
+                <div>
+                    <label asp-for="SenhaAtual" class="form-label" id="rotulo-senha"></label>
+                    <div class="input-icon tem-acao">
+                        @Html.Raw(Icones.Get("cadeado"))
+                        <input asp-for="SenhaAtual" class="form-control" autocomplete="current-password" aria-describedby="senha-dica erro-senha" autofocus="@focoSenha" />
+                        @* Mostrar/ocultar senha (site.js) *@
+                        <button type="button" class="input-acao" data-senha-alternar aria-controls="SenhaAtual" aria-pressed="false" aria-label="Mostrar senha" aria-describedby="rotulo-senha">
+                            <span data-icone-senha="mostrar">@Html.Raw(Icones.Get("olho"))</span>
+                            <span data-icone-senha="ocultar" hidden>@Html.Raw(Icones.Get("olho-off"))</span>
+                        </button>
+                    </div>
+                    <span class="form-text" id="senha-dica">Confirme que você lembra dela. O login da equipe não tem "Esqueci a senha".</span>
+                    <span asp-validation-for="SenhaAtual" class="text-danger" id="erro-senha"></span>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    @Html.Raw(Icones.Get("chave"))
+                    <div>
+                        @if (pessoa.Login != null)
+                        {
+                            <strong>A senha antiga também deixa de valer.</strong>
+                        }
+                        <span class="alert-texto">A próxima tela mostra uma senha provisória para você entregar.@(pessoa.Login != null ? " Se a pessoa usa a verificação em duas etapas, ela é desligada." : "")</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+    <div class="ui-card-footer">
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>@(pessoa.EhVoce ? "Converter minha conta" : "Converter e gerar senha")</span></button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

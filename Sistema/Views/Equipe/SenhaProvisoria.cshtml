@@ -1,0 +1,37 @@
+@model Sistema.Models.AcessoProvisorio
+
+@* Novo (contas internas da equipe): login e senha provisória, mostrados UMA vez, na resposta do próprio POST (cadastro,
+   redefinição e conversão usam esta mesma tela). A senha existe só no texto do #acesso-senha: nunca em TempData, URL,
+   data-*, value, localStorage nem console.
+   Alterado (HF-019, visual definitivo): senha em destaque, botões "Copiar" (site.js) e, no lugar do link de voltar, o
+   "Já entreguei", para ninguém sair da tela sem querer *@
+@{
+    ViewData["Title"] = "Senha provisória";
+}
+
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Senha provisória",
+    Descricao = $"Entregue agora para {Model.Nome}. A senha só aparece nesta tela." }' />
+
+<div class="ui-card acesso">
+    @* O site.js lê o <dt> como rótulo ao copiar os dois juntos: o <dd> vem logo depois do <dt> *@
+    <dl class="acesso-itens">
+        <div><dt>Login</dt><dd class="acesso-login" id="acesso-login">@Model.Login</dd></div>
+        <div><dt>Senha provisória</dt><dd class="acesso-senha" id="acesso-senha">@Model.Senha</dd></div>
+    </dl>
+    @* Atualizar depois de redefinir gera outra senha, e esta para de valer: o aviso cobre os dois casos *@
+    <div class="alert alert-warning">
+        @Html.Raw(Icones.Get("alerta"))
+        <div>
+            <strong>Não atualize esta página.</strong>
+            <span class="alert-texto">Se você atualizar ou sair, esta senha se perde. Nesse caso, use "Redefinir senha" na lista para gerar outra.</span>
+        </div>
+    </div>
+    <div class="ui-card-footer">
+        @* Nascem escondidos: sem JS não fariam nada. data-copiar leva só os ids, nunca o valor *@
+        <button type="button" class="btn btn-primary" data-copiar="acesso-login acesso-senha" hidden>@Html.Raw(Icones.Get("copiar"))<span>Copiar login e senha</span></button>
+        <button type="button" class="btn btn-secondary" data-copiar="acesso-senha" hidden>Copiar só a senha</button>
+        <a asp-action="Index" class="btn btn-ghost">Já entreguei</a>
+    </div>
+</div>
+<p class="equipe-dica">No primeiro acesso, a pessoa entra com esta senha e cria a dela.</p>

@@ -1,0 +1,84 @@
+@model Sistema.Models.NovoMembroViewModel
+
+@* Novo (contas internas da equipe): cadastro de vendedor ou ADM.
+   Contratos: POST com anti-forgery; campos Name, CPF, Phone, FuncaoId e Login (só o nome, sem @).
+   Alterado (HF-019, visual definitivo): função em duas opções explicadas, dica e erro ligados ao campo e foco no erro *@
+@{
+    ViewData["Title"] = "Cadastrar pessoa da equipe";
+    var funcoes = ViewData["FuncaoId"] as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    // Depois de um erro do servidor, o foco vai para o primeiro campo com erro: no celular, o "Este login já existe" ficava
+    // escondido atrás das abas do rodapé, com o foco no Nome
+    var foco = new[] { "Name", "CPF", "Phone", "FuncaoId", "Login" }
+        .FirstOrDefault(campo => ViewData.ModelState[campo]?.Errors.Count > 0) ?? "Name";
+}
+
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Cadastrar pessoa da equipe",
+    Descricao = "A próxima tela mostra o login e uma senha provisória, uma única vez.",
+    VoltarTexto = "Vendedores e ADMs", VoltarUrl = Url.Action("Index") }' />
+
+<form asp-action="Novo" class="ui-card form-card" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger m-4 mb-0" role="alert"></div>
+    <section class="form-section">
+        <div class="form-section-head">
+            <h2>Dados pessoais</h2>
+        </div>
+        <div class="form-grid cols-2">
+            <div class="span-2">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Nome completo" autofocus="@(foco == "Name")" aria-describedby="erro-nome" />
+                <span asp-validation-for="Name" class="text-danger" id="erro-nome"></span>
+            </div>
+            <div>
+                <label asp-for="CPF" class="form-label"></label>
+                <input asp-for="CPF" class="form-control" inputmode="numeric" placeholder="000.000.000-00" autofocus="@(foco == "CPF")" aria-describedby="erro-cpf" />
+                <span asp-validation-for="CPF" class="text-danger" id="erro-cpf"></span>
+            </div>
+            <div>
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" inputmode="tel" placeholder="(11) 99999-9999" autofocus="@(foco == "Phone")" aria-describedby="erro-telefone" />
+                <span asp-validation-for="Phone" class="text-danger" id="erro-telefone"></span>
+            </div>
+        </div>
+    </section>
+    <section class="form-section">
+        <div class="form-section-head">
+            <h2>Acesso</h2>
+        </div>
+        <div class="form-grid">
+            @* Alterado (HF-019): o seletor virou duas opções com a explicação ao lado, para ninguém virar ADM sem o dono entender
+               o que isso libera. As opções continuam vindo do servidor, e o campo enviado é o mesmo (FuncaoId) *@
+            <fieldset class="opcoes" aria-describedby="erro-funcao">
+                <legend class="form-label">Função</legend>
+                @foreach (var f in funcoes)
+                {
+                    <label class="opcao" for="funcao-@f.Value">
+                        <input asp-for="FuncaoId" type="radio" value="@f.Value" id="funcao-@f.Value" class="form-check-input" autofocus="@(foco == "FuncaoId" && f == funcoes.First())" />
+                        <span class="opcao-nome">@f.Text</span>
+                        <span class="opcao-texto">@(f.Value == Sistema.Authorization.Politicas.FuncaoAdminId.ToString()
+                            ? "Controla tudo: preços, estoque, pedidos, clientes e esta equipe."
+                            : "Registra vendas e vê o próprio desempenho.")</span>
+                    </label>
+                }
+                <span asp-validation-for="FuncaoId" class="text-danger" id="erro-funcao"></span>
+            </fieldset>
+            <div>
+                <label asp-for="Login" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Login" class="form-control" autocapitalize="none" spellcheck="false" placeholder="maria" aria-describedby="login-dominio login-dica erro-login" autofocus="@(foco == "Login")" />
+                    <span class="input-group-text" id="login-dominio">@@@Sistema.Authorization.Politicas.DominioInterno</span>
+                </div>
+                <span class="form-text" id="login-dica">Digite só o nome. Use letras sem acento, números, ponto, hífen ou sublinhado.</span>
+                <span asp-validation-for="Login" class="text-danger" id="erro-login"></span>
+            </div>
+        </div>
+    </section>
+    <div class="ui-card-footer">
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">@Html.Raw(Icones.Get("ok"))<span>Cadastrar e gerar senha</span></button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

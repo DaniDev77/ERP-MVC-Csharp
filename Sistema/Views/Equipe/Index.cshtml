@@ -1,0 +1,123 @@
+@model List<Sistema.Models.MembroEquipe>
+
+@* Novo (contas internas da equipe): vendedores e ADMs, com o login e a situação de cada um.
+   Alterado (HF-019, visual definitivo): a tabela provisória virou uma lista, uma pessoa por linha, no padrão da fila de
+   Pedidos: as ações têm confirmação e o painel dela precisa de espaço. O id continua #tabelaEquipe *@
+@{
+    ViewData["Title"] = "Vendedores e ADMs";
+    // Contas antigas que ainda entram com o e-mail comum: aviso no topo e etiqueta amarela na linha
+    var faltam = Model.Where(m => m.Situacao == SituacaoMembro.FaltaConverter).ToList();
+}
+
+<partial name="_PageHeader" model='new PageHeader {
+    Titulo = "Vendedores e ADMs",
+    Descricao = "Só quem está nesta lista entra como vendedor ou ADM.",
+    AcaoTexto = "Cadastrar pessoa", AcaoUrl = Url.Action("Novo") }' />
+
+@if (faltam.Count > 0)
+{
+    <div class="alert alert-warning mb-4">
+        @Html.Raw(Icones.Get("alerta"))
+        <div>
+            <strong>@(faltam.Count == 1 ? "1 conta precisa ser convertida" : $"{faltam.Count} contas precisam ser convertidas")</strong>
+            @* Com a própria conta e outras na fila, a ordem segura é deixar a do ADM logado por último *@
+            <span class="alert-texto">Quem está com "Falta converter" ainda usa o e-mail antigo. Converta para o login @@@Sistema.Authorization.Politicas.DominioInterno: as vendas e o histórico não mudam.@(faltam.Count > 1 && faltam.Any(m => m.EhVoce) ? " Deixe a sua por último." : "")</span>
+        </div>
+    </div>
+}
+
+<div class="ui-card">
+    @* role="list": o Safari tira a semântica de lista quando o CSS usa list-style: none *@
+    <ul class="equipe" role="list" id="tabelaEquipe">
+        @foreach (var m in Model)
+        {
+            <li class="membro @(m.Situacao == SituacaoMembro.Desativado ? "fora" : null)">
+                <div class="membro-quem">
+                    <span class="avatar" style="--h: @Visual.Matiz(m.Name)" aria-hidden="true">@Visual.Iniciais(m.Name)</span>
+                    <div>
+                        <h2 class="membro-nome">@m.Name@(m.EhVoce ? " (você)" : "")</h2>
+                        <p class="membro-dado">@(m.Login ?? "Sem conta de acesso")</p>
+                        <p class="membro-dado">@m.Phone</p>
+                    </div>
+                </div>
+                <div class="membro-estado">
+                    @Html.Raw(Pilulas.Funcao(m.FuncaoId, m.FuncaoNome))
+                    @switch (m.Situacao)
+                    {
+                        case SituacaoMembro.FaltaConverter:
+                            <span class="pill pill-alerta">Falta converter</span>
+                            <p class="membro-nota">@(m.Login == null ? "Ainda não tem conta de acesso." : m.EmailConfirmado ? "Ainda entra com o e-mail antigo." : "Acesso pausado até você converter.")</p>
+                            break;
+                        case SituacaoMembro.SenhaProvisoria:
+                            <span class="pill">Senha provisória</span>
+                            <p class="membro-nota">Ainda não criou a própria senha.</p>
+                            break;
+                        case SituacaoMembro.Desativado:
+                            <span class="pill">Desativado</span>
+                            <p class="membro-nota">Desde @m.DesativadoEm!.Value.ToString("dd/MM/yyyy").</p>
+                            break;
+                        default:
+                            <span class="pill pill-ok">Ativo</span>
+                            break;
+                    }
+                </div>
+                @* Ações: forms irmãos (nunca aninhados), POST com anti-forgery, campo "usuarioId". O próprio ADM não
+                   redefine, não desativa nem exclui a si mesmo (o servidor também recusa).
+                   O nome vai em texto oculto nos botões: com 150 letras, ele não caberia na tela *@
+                <div class="membro-acoes">
+                    @* Converter vale também para o próprio ADM *@
+                    @if (m.Situacao == SituacaoMembro.FaltaConverter)
+                    {
+                        <a asp-action="Converter" asp-route-usuarioId="@m.UsuarioId" class="btn btn-primary btn-sm">@if (m.EhVoce) { <text>Converter minha conta</text> } else { <text>Converter conta<span class="visually-hidden"> de @m.Name</span></text> }</a>
+                    }
+                    else if (m.EhVoce)
+                    {
+                        @* Novo (HF-019): a própria senha é trocada nas configurações da conta *@
+                        <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword" class="btn btn-secondary btn-sm">Alterar minha senha</a>
+                    }
+                    @if (!m.EhVoce && m.Situacao is SituacaoMembro.Ativo or SituacaoMembro.SenhaProvisoria)
+                    {
+                        <details class="confirmar">
+                            <summary class="btn btn-secondary btn-sm">
+                                <span class="fechado">Redefinir senha<span class="visually-hidden"> de @m.Name</span></span>
+                                <span class="aberto">Manter a senha<span class="visually-hidden"> de @m.Name</span></span>
+                            </summary>
+                            <form asp-action="RedefinirSenha" method="post" class="confirmar-painel">
+                                <input type="hidden" name="usuarioId" value="@m.UsuarioId" />
+                                <p class="form-text">A senha atual para de funcionar na hora. O sistema mostra uma senha provisória para você entregar. Se a pessoa usa a verificação em duas etapas, ela é desligada.</p>
+                                <button type="submit" class="btn btn-primary btn-sm">@Html.Raw(Icones.Get("chave"))<span>Gerar senha provisória<span class="visually-hidden"> para @m.Name</span></span></button>
+                            </form>
+                        </details>
+                    }
+                    @if (!m.EhVoce && m.Situacao == SituacaoMembro.Desativado)
+                    {
+                        <form asp-action="Reativar" method="post">
+                            <input type="hidden" name="usuarioId" value="@m.UsuarioId" />
+                            <button type="submit" class="btn btn-secondary btn-sm">Reativar<span class="visually-hidden"> @m.Name</span></button>
+                        </form>
+                    }
+                    else if (!m.EhVoce)
+                    {
+                        <details class="confirmar">
+                            <summary class="btn btn-outline-danger btn-sm">
+                                <span class="fechado">Desativar<span class="visually-hidden"> @m.Name</span></span>
+                                <span class="aberto">Manter ativo<span class="visually-hidden">: @m.Name</span></span>
+                            </summary>
+                            <form asp-action="Desativar" method="post" class="confirmar-painel">
+                                <input type="hidden" name="usuarioId" value="@m.UsuarioId" />
+                                <p class="form-text">A pessoa sai do sistema na hora e não entra mais. As vendas continuam no histórico, e você pode reativar depois.</p>
+                                <button type="submit" class="btn btn-danger btn-sm">Desativar o acesso<span class="visually-hidden"> de @m.Name</span></button>
+                            </form>
+                        </details>
+                    }
+                    <a asp-controller="Usuario" asp-action="Edit" asp-route-usuarioid="@m.UsuarioId" class="btn btn-ghost btn-icon btn-sm" aria-label="Editar @m.Name" title="Editar">@Html.Raw(Icones.Get("editar"))</a>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+@if (Model.Count == 1)
+{
+    @* A lista nunca fica vazia: o ADM logado sempre aparece *@
+    <p class="equipe-dica">Só você por enquanto. Cadastre quem vai vender na loja.</p>
+}
