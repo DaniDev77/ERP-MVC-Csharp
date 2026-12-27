@@ -23,7 +23,9 @@
         // A prévia de link usa estes dois textos junto com a og:image do _LayoutVitrine
         if (mostrarVitrine)
         {
-            ViewData["Title"] = "Uma loja de balcão";
+            // Alterado (home com as fotos novas, RF6): era "Uma loja de balcão". O título diz o que o sistema faz e
+            // não repete a marca, porque o _LayoutVitrine já acrescenta "· Sistema"
+            ViewData["Title"] = "Vendas e estoque para loja de balcão";
             ViewData["Descricao"] = "Os produtos à venda na loja, com preço — e o sistema que registra a venda no balcão, o pedido do cliente e o estoque. Entre na sua conta para comprar.";
         }
     }
@@ -53,8 +55,10 @@ else if (!Model.Logado)
         @Html.Raw(Icones.Get("info"))
         @* Alterado (Fase 8, RV13): esta tela passou a ser o que substitui o catálogo público quando a
            vitrine está desligada, e quem chega aqui vem da loja. A frase fica igual à da vitrine:
-           duas telas, uma frase. Antes: "um administrador libera venda ou compra para você" *@
-        <div><span class="alert-texto">Conta nova começa sem função: um administrador da loja libera a compra para você.</span></div>
+           duas telas, uma frase. Antes: "um administrador libera venda ou compra para você".
+           Alterado (home com as fotos novas, RF3): trocada junto com a nota do catálogo do _Vitrine.cshtml.
+           Antes: "Conta nova começa sem função: um administrador da loja libera a compra para você" *@
+        <div><span class="alert-texto">Conta nova passa pela aprovação de um administrador da loja.</span></div>
     </div>
 }
 else if (Model.Pendente)
@@ -64,7 +68,8 @@ else if (Model.Pendente)
     <header class="page-header">
         <div>
             <h1 id="hero-titulo">@saudacao@(primeiroNome != null ? ", " + primeiroNome : "")</h1>
-            <p class="page-header-sub">Sua conta está criada, mas ainda não pode vender nem comprar. Falta pouco.</p>
+            @* Alterado (HF-021): conta criada pela vitrine é sempre de cliente; os textos deste bloco falam só de compras *@
+            <p class="page-header-sub">Sua conta está criada. Falta a loja aprovar o seu cadastro para você comprar.</p>
         </div>
         <div class="page-header-acoes">
             <span class="chip chip-warning">Conta em configuração</span>
@@ -85,8 +90,8 @@ else if (Model.Pendente)
                     <ol class="steps">
                         <li class="feito"><span class="passo-marca">@Html.Raw(Icones.Get("ok"))</span>Conta de acesso criada</li>
                         <li class="@(temCadastro ? "feito" : "atual")"><span class="passo-marca">@if (temCadastro) { @Html.Raw(Icones.Get("ok")) } else { <text>2</text> }</span>Cadastro com nome e CPF</li>
-                        <li class="@(temCadastro ? "atual" : "")"><span class="passo-marca">3</span>Um administrador define sua função (vendedor ou padrão)</li>
-                        <li><span class="passo-marca">4</span>Você passa a ver as telas de venda ou compra</li>
+                        <li class="@(temCadastro ? "atual" : "")"><span class="passo-marca">3</span>Um administrador da loja aprova o seu cadastro</li>
+                        <li><span class="passo-marca">4</span>Você passa a comprar e a acompanhar seus pedidos</li>
                     </ol>
                 </div>
                 @if (!temCadastro)
@@ -102,21 +107,11 @@ else if (Model.Pendente)
             <section class="ui-card h-100">
                 <div class="ui-card-body">
                     <span class="bubble bubble-info mb-3" aria-hidden="true">@Html.Raw(Icones.Get("info"))</span>
-                    <h2 class="ui-card-title mb-2">Não precisa fazer nada agora</h2>
-                    <p class="text-2">@(temCadastro ? "Seu cadastro foi enviado. Quando a função for definida, esta tela muda sozinha e o menu mostra as novas opções." : "Assim que você completar o cadastro, um administrador recebe seu pedido de liberação.")</p>
+                    @* Corrigido (QA R2-07): sem cadastro, ainda há o que fazer (o botão "Completar cadastro" ao lado) *@
+                    <h2 class="ui-card-title mb-2">@(temCadastro ? "Não precisa fazer nada agora" : "Falta o seu cadastro")</h2>
+                    <p class="text-2">@(temCadastro ? "Seu cadastro foi enviado. Quando for aprovado, o menu mostra as opções de compra." : "Assim que você completar o cadastro, um administrador da loja recebe o seu pedido.")</p>
                     <a class="btn btn-secondary mt-2" asp-controller="Perfil" asp-action="Index">@Html.Raw(Icones.Get("perfil"))<span>Ver meu perfil</span></a>
-                    @* Novo (auditoria A1, HF-016): o ADM só libera Vendedor (ou ADM) com o e-mail da conta confirmado *@
-                    @if (!Model.EmailConfirmado)
-                    {
-                        <div class="alert alert-info mt-4 mb-0">
-                            @Html.Raw(Icones.Get("email"))
-                            <div>
-                                <strong>Vai trabalhar como vendedor?</strong>
-                                <span class="alert-texto">Confirme o e-mail da sua conta: sem isso, o administrador não consegue liberar essa função.
-                                    <a asp-area="Identity" asp-page="/Account/VerificarEmail">Confirmar e-mail</a></span>
-                            </div>
-                        </div>
-                    }
+                    @* Removido (HF-021): o aviso "Vai trabalhar como vendedor?". Cliente não vira vendedor por aqui *@
                 </div>
             </section>
         </div>

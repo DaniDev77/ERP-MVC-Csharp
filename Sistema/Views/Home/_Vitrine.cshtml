@@ -1,30 +1,21 @@
 @using System.Globalization
 @model Sistema.Models.InicioViewModel
-@* Reescrito do zero (home pública v2 · docs/redesign/plano-home-publica-v2.md).
-   O QUE MUDOU E POR QUÊ: por decisão do dono (2026-11-13, segunda decisão do dia) a home do visitante
-   deixa de ser SÓ o catálogo e volta a ser também página de apresentação. Ela acumula três papéis, nesta
-   hierarquia: (1) apresentação institucional da loja — é a MOLDURA da página, a foto que não sai do
-   lugar; (2) a vitrine de produtos — é o CORPO, o que o visitante veio ver, e continua igual ao lote
-   B10; (3) a divulgação do Sistema — é o FECHO do argumento, com pedaços da interface de verdade.
+@* Reescrito (home com as fotos novas · docs/redesign/parecer-home-fotos.md, demo aprovada pelo dono em 2026-12-27).
+   O QUE MUDOU E POR QUÊ: saem as fotos de acervo em preto e branco e a divisão "foto fixa à esquerda, texto à
+   direita", que se repetia três vezes. Entram quatro fotos da mesma mercearia, uma composição por capítulo, e um
+   motivo só: a etiqueta de preço amarela, que é o logo do Sistema e aparece em branco nas quatro fotos. Na capa ela
+   recebe quantos produtos há à venda, no catálogo ela traz o preço, e no cadastro ela cresce até virar o cartaz.
+   A página conta um dia de loja: a porta sobe de manhã na capa e está meio fechada, à noite, no rodapé.
 
-   Direção de arte: "split stage" (design-taste-frontend, semente 1871475036). Cada capítulo é uma
-   grade de duas colunas: à esquerda o PALCO (position: sticky, 100svh, uma foto de acervo), à direita
-   a coluna que rola. Quando o capítulo acaba, o palco sai e o do próximo assume — é assim que a foto
-   "muda com a seção", SEM UMA LINHA DE JAVASCRIPT.
-   A ideia: o balcão de 1916, e o caderno em cima dele, viram a metade fixa da tela — o balcão não sai
-   do lugar enquanto o produto, o preço e o sistema passam por ele.
+   O QUE NÃO MUDOU (contrato do lote B10): só Model.Vitrine e Model.VitrineTotal. Nada de estoque, EstoqueMinimo,
+   fornecedor, custo, descrição (RV6), ProdutoId nem dado de pessoa. A view não reordena e não filtra a lista (ela
+   vem do cache compartilhado do VitrineService, RV3) e não faz nenhuma conta com Preco.
+   As telas de exemplo (Venda, Pedidos, Estoque baixo e Desempenho) são texto fixo escrito aqui, com aviso visível
+   (RF4): nenhuma propriedade do painel é lida.
 
-   O QUE NÃO MUDOU (contrato do lote B10, intocado): só Model.Vitrine, Model.VitrineTotal e
-   Model.MostrarVitrine. Nada de estoque, EstoqueMinimo, fornecedor, custo, descrição (RV6), ProdutoId
-   nem dado de pessoa. A contagem é UM número só. A view não reordena e não filtra a lista (ela vem do
-   cache compartilhado do VitrineService, RV3) e não faz nenhuma conta com Preco.
-
-   Casca: Views/Shared/_LayoutVitrine.cshtml. Estilos: wwwroot/css/vitrine.css. Fotos e licenças:
-   wwwroot/img/vitrine/README.md.
-   SEM JavaScript próprio. O que a tela usa vem do site.js, que já está revisado: o botão de tema
-   ([data-tema-alternar]) e a busca da lista ([data-filtro-*]). Sem JavaScript a página vem inteira:
-   saem só o botão de tema e o campo de busca, e a lista aparece completa. O movimento é todo CSS
-   (animation-timeline: view()), com recuo para prefers-reduced-motion. *@
+   Casca: Views/Shared/_LayoutVitrine.cshtml. Estilos: wwwroot/css/vitrine.css. Fotos: wwwroot/img/vitrine/README.md.
+   SEM JavaScript próprio: o tema ([data-tema-alternar]) e a busca da lista ([data-filtro-*]) são do site.js. Sem
+   JavaScript a página vem inteira; saem só o botão de tema e o campo de busca *@
 @{
     // =====================================================================================
     // EDITE AQUI: o contato da loja no rodapé.
@@ -47,28 +38,27 @@
     // (RV9: sem paginação numa página anônima)
     var listaCortada = total > mostrados;
     var palavraTotal = total == 1 ? "produto à venda" : "produtos à venda";
+    // Novo: com até 4 produtos a lista fica numa coluna, com nome e preço maiores. Sem isso, uma loja com
+    // três produtos mostrava três linhas pequenas perdidas ao lado da foto
+    var poucosProdutos = mostrados <= 4;
 }
 
 @* ===================================================================================================
-   BARRA DO TOPO — o menu fixo
-   Alterado (HF-018, menu fixo): o menu saiu de dentro da coluna da capa e virou a barra do topo da
-   página, que continua na tela ao rolar. Pedido do dono, a partir do retorno de um usuário: "o menu
-   não pode sumir conforme for descendo". Dentro da coluna da capa, o menu só podia rolar junto com
-   ela, porque sticky não passa do pai. Agora ele é filho direto do <body>, gruda no topo da página
-   inteira (position: sticky, no vitrine.css) e ganha o fundo escuro da capa, para continuar legível
-   sobre o catálogo. O <header> é o landmark "banner". Os links, a ordem, o "Criar conta" e o botão
-   de tema não mudaram.
+   BARRA DO TOPO — o menu fixo (HF-018)
+   É filha direta do <body>, gruda no topo da página inteira (position: sticky, no vitrine.css) e tem fundo
+   opaco. Links, ordem, "Criar conta" e botão de tema são os mesmos.
+   Alterado (home com as fotos novas): o fundo passou do campo escuro para o chão claro da página, e o logo
+   entra à esquerda a partir de 1100px, porque a marca gigante saiu da capa. Abaixo disso ele some com
+   display: none, para não deixar uma parada de Tab invisível (RF11)
    =================================================================================================== *@
 <header class="v-barra">
-    @* Sem logo na barra: a marca gigante da capa continua sendo o logo. Quatro links e uma ação, na
-       ordem do HTML = ordem visual = ordem de Tab. O botão de tema fecha a linha *@
+    <a class="v-marca" asp-area="" asp-controller="Home" asp-action="Index"><partial name="_Logo" /></a>
     <nav class="v-topo" aria-label="Principal">
         <a href="#catalogo">Produtos</a>
         <a href="#sistema">O Sistema</a>
         <a class="v-entrar" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
-        @* "Criar conta" é a ação única do topo. Quem cria conta pela loja cai como Pendente, e a
-           nota do bloco de acesso avisa isso com todas as letras *@
-        <a class="btn btn-primary v-criar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+        @* Alterado: "Criar conta" perde o fundo cheio. A única ação cheia da primeira tela é "Ver os produtos" *@
+        <a class="btn v-criar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
         <button type="button" class="icon-btn v-tema" data-tema-alternar aria-pressed="false" aria-label="Usar tema escuro">
             <span class="icone-lua">@Html.Raw(Icones.Get("lua"))</span>
             <span class="icone-sol">@Html.Raw(Icones.Get("sol"))</span>
@@ -77,108 +67,96 @@
 </header>
 
 @* ===================================================================================================
-   CAPÍTULO 1 · CAPA — apresentação institucional
-   Campo escuro inteiro (--vitrine-palco). Palco: a fachada da Casa Atlas, Rua da Carioca. A coluna
-   traz a frase do que isto é e a marca em tamanho de monumento (o h1 da página).
-   Alterado (HF-018): o acesso que abria a coluna subiu para a barra fixa do topo, logo acima.
+   CAPÍTULO 1 · CAPA
+   Alterado: o h1 diz o que isto é ("Sistema para loja de balcão") em vez de só o nome da marca.
    =================================================================================================== *@
-<section class="v-cap v-capa" aria-labelledby="capa-marca">
-    @* O palco é sticky e fica 100svh: a foto não sai do lugar enquanto a coluna rola.
-       A foto da capa é a única SEM loading="lazy": ela é a primeira dobra *@
-    <div class="v-palco">
-        <figure class="v-palco-foto v-palco-foto-veu">
-            <img src="~/img/vitrine/loja-rua-da-carioca.jpg" width="960" height="1267" fetchpriority="high" decoding="async"
-                 alt="Fachada de uma loja de calçados no térreo de um sobrado ornamentado, com as vitrines cheias e pedestres parados na calçada. Fotografia antiga, em preto e branco." />
-            <figcaption>Loja de calçados Casa Atlas, Rua da Carioca, Rio de Janeiro</figcaption>
-        </figure>
+<section class="v-capa" aria-labelledby="capa-titulo">
+    <div class="v-capa-texto">
+        <h1 id="capa-titulo">Sistema para <br />loja de balcão</h1>
+        <p class="v-capa-frase">O preço fica na etiqueta. A venda, o pedido e o estoque ficam aqui.</p>
+        <div class="v-acoes">
+            @if (total > 0)
+            {
+                <a class="btn btn-primary" href="#catalogo"><span>Ver os produtos</span>@Html.Raw(Icones.Get("seta"))</a>
+                <a class="v-elo" href="#sistema">Conhecer o Sistema</a>
+            }
+            else
+            {
+                @* RF5: com o catálogo vazio, "ver os produtos" seria caminho para lugar nenhum *@
+                <a class="btn btn-primary" href="#sistema"><span>Conhecer o Sistema</span>@Html.Raw(Icones.Get("seta"))</a>
+            }
+        </div>
     </div>
 
-    <div class="v-coluna v-capa-coluna">
-        @* Alterado (HF-018, menu fixo): o <nav class="v-topo"> que ficava aqui subiu para o
-           <header class="v-barra"> do alto da página, para continuar na tela ao rolar *@
-
-        @* A frase que diz o que isto é. Fica ACIMA da marca e aparece junto com ela: é o que responde
-           "que lugar é este?" nos primeiros cinco segundos *@
-        <p class="v-capa-frase">Uma loja de balcão. O que está à venda está aqui, com o preço.</p>
-
-        @* A marca em tamanho de monumento é o h1 — o único da página. Ela avança para a esquerda e
-           cruza o canto da foto (o véu do palco segura o contraste). O desenho da etiqueta de preço
-           entra como glifo da palavra, no tamanho da altura das letras *@
-        <h1 class="v-monumento" id="capa-marca">
-            <span class="v-monumento-glifo" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
-                    <path class="logo-tag" d="M2.6 12 7.9 5.5c.4-.45.95-.7 1.55-.7h9.3a2.2 2.2 0 0 1 2.2 2.2v10a2.2 2.2 0 0 1-2.2 2.2h-9.3c-.6 0-1.15-.25-1.55-.7L2.6 12Z" />
-                    <circle class="logo-furo" cx="8.6" cy="12" r="1.7" />
-                    <path class="logo-linhas" d="M12.6 10h5.2M12.6 14h3.6" />
-                </svg>
-            </span>sistema</h1>
-
-        @if (total > 0)
-        {
-            @* A ação principal da primeira tela: leva ao catálogo e já diz quantos produtos têm
-               estoque agora — é o mesmo número do bloco de baixo, do mesmo Model.VitrineTotal.
-               Fica DEPOIS da marca de propósito: botãozinho colado em cima de um título gigante lê
-               como selo de "novidade", que é tique de página genérica. Aqui ele fecha a capa.
-               Só aparece com catálogo cheio: "ver 0 produtos" seria caminho para lugar nenhum *@
-            <a class="v-capa-acao" href="#catalogo">
-                <span>Ver @total @palavraTotal</span>
-                @Html.Raw(Icones.Get("seta"))
-            </a>
-        }
-    </div>
+    @* A foto da capa é a única SEM loading="lazy": ela é a primeira dobra. É um arquivo só para todas as telas, e o
+       quadro tem a proporção exata dele: é o que mantém o número em cima da etiqueta em qualquer largura (RF5) *@
+    <figure class="v-capa-foto">
+        <div class="v-capa-quadro">
+            <img class="v-foto" src="~/img/vitrine/mercearia-balcao-manha.jpg" width="896" height="1060" fetchpriority="high" decoding="async"
+                 alt="Balcão de madeira de uma mercearia de manhã, com a porta de enrolar meio aberta, uma sineta, pão e uma etiqueta amarela." />
+            @if (total > 0)
+            {
+                @* O número impresso na etiqueta em branco da foto: o mesmo VitrineTotal do catálogo. Fica fora da
+                   leitura de tela porque a contagem de verdade é a do bloco de baixo, e a busca não mexe nele *@
+                <span class="v-etiqueta-viva num" aria-hidden="true">@total à venda</span>
+            }
+        </div>
+    </figure>
 </section>
 
 <main id="conteudo" tabindex="-1">
 
     @* ===============================================================================================
        CAPÍTULO 2 · CATÁLOGO — a vitrine de produtos (o corpo da página)
-       Palco: a Tendinha da Mangueira, com as prateleiras lotadas. A coluna é uma LISTA DE PREÇOS —
-       sem cartão e sem moldura, como a tabela de preços de uma loja: miniatura, nome, tipo e a
-       etiqueta amarela. O chão da coluna é o painel branco, porque o furo da etiqueta de preço é
-       pintado com var(--surface) (components.css:433) — as duas coisas andam juntas.
+       Alterado: a lista de preços virou prateleira. Cada produto fica em cima da tábua, com a etiqueta
+       pendurada nela, como na foto ao lado. Em tela larga são duas colunas, na ordem do HTML (RF10).
+       O chão é o painel (--surface), porque o furo da .etiqueta-preco é pintado com ele (components.css).
        =============================================================================================== *@
-    <section class="v-cap v-catalogo" id="catalogo" aria-labelledby="catalogo-titulo">
-        <div class="v-palco">
-            <figure class="v-palco-foto">
-                <img src="~/img/vitrine/tendinha-mangueira.jpg" width="900" height="1200" loading="lazy" decoding="async"
-                     alt="Interior de um armazém antigo: prateleiras lotadas de potes, garrafas e caixas, uma caixa registradora e fregueses encostados no balcão. Fotografia antiga, em preto e branco." />
-                <figcaption>Tendinha, armazém de secos e molhados na Mangueira, Rio de Janeiro, 1926</figcaption>
-            </figure>
+    <section class="v-catalogo" id="catalogo" aria-labelledby="catalogo-titulo">
+        <div class="v-catalogo-cab">
+            <h2 id="catalogo-titulo" class="v-titulo">Produtos à venda</h2>
+
+            @if (total > 0)
+            {
+                <div class="v-catalogo-linha">
+                    @* A contagem segue o que está à vista: o site.js reescreve este mesmo elemento ao
+                       filtrar, com as palavras de data-singular/data-plural *@
+                    <p class="v-catalogo-conta num" id="contagemVitrine" data-singular="produto à venda" data-plural="produtos à venda" aria-live="polite">@total @palavraTotal</p>
+                    @* A busca filtra a lista no navegador, pelo data-filtro de cada linha (nome + tipo; a descrição não
+                       vem para a página pública, RV6). Sem JavaScript o campo não aparece e a lista continua inteira *@
+                    <div class="v-busca input-icon">
+                        @Html.Raw(Icones.Get("buscar"))
+                        <input type="search" class="form-control" placeholder="Buscar produto" aria-label="Buscar produto no catálogo"
+                               data-filtro-alvo="#listaVitrine" data-filtro-vazio="#semProdutoVitrine" data-filtro-contagem="#contagemVitrine" />
+                    </div>
+                </div>
+            }
+
+            @* Alterado (RF3): a mesma frase da tela de boas-vindas (Views/Home/Index.cshtml, vitrine desligada).
+               Se mudar aqui, mude lá: duas telas, uma frase (RV13) *@
+            <p class="v-catalogo-nota">Para comprar, entre na sua conta. Conta nova passa pela aprovação de um administrador da loja.</p>
         </div>
 
-        <div class="v-coluna v-catalogo-coluna">
-            <div class="v-catalogo-cab">
-                <h2 id="catalogo-titulo" class="v-titulo">Produtos à venda</h2>
-
-                @if (total > 0)
-                {
-                    <div class="v-catalogo-linha">
-                        @* A contagem segue o que está à vista: o site.js reescreve este mesmo elemento ao
-                           filtrar, com as palavras de data-singular/data-plural *@
-                        <p class="v-catalogo-conta num" id="contagemVitrine" data-singular="produto à venda" data-plural="produtos à venda" aria-live="polite">@total @palavraTotal</p>
-                        @* A coisa viva da página: a busca filtra a lista real da loja no navegador, pelo
-                           data-filtro de cada linha (nome + tipo; a descrição não vem para a página
-                           pública, RV6). Sem JavaScript o campo não aparece (regra html:not(.js) no
-                           vitrine.css) e a lista continua inteira *@
-                        <div class="v-busca input-icon">
-                            @Html.Raw(Icones.Get("buscar"))
-                            <input type="search" class="form-control" placeholder="Buscar produto" aria-label="Buscar produto no catálogo"
-                                   data-filtro-alvo="#listaVitrine" data-filtro-vazio="#semProdutoVitrine" data-filtro-contagem="#contagemVitrine" />
-                        </div>
-                    </div>
-                }
-
-                @* A nota de acesso é condição permanente do sistema (conta nova não compra até um ADM
-                   liberar), não aviso de ocorrência — por isso é texto, e não alerta com ícone *@
-                <p class="v-catalogo-nota">Para comprar, entre na sua conta. Conta nova começa sem função: um administrador da loja libera a compra.</p>
+        @* A foto vem depois do cabeçalho no HTML porque é essa a ordem no celular; em tela larga a grade a põe à esquerda.
+           No celular o recorte é outro arquivo (faixa deitada). O 699.98px é o mesmo corte do vitrine.css *@
+        <figure class="v-catalogo-foto">
+            <div class="v-catalogo-janela">
+                <picture>
+                    <source media="(max-width: 699.98px)" srcset="~/img/vitrine/mercearia-prateleiras-faixa.jpg" width="600" height="400" />
+                    <img class="v-foto" src="~/img/vitrine/mercearia-prateleiras.jpg" width="476" height="1080" loading="lazy" decoding="async"
+                         alt="Prateleiras de madeira com potes, latas e garrafas, e etiquetas amarelas na borda." />
+                </picture>
             </div>
+        </figure>
 
+        <div class="v-catalogo-lista">
             @if (total == 0)
             {
-                @* Estado vazio: com o recorte por estoque, catálogo vazio quer dizer "sem produto
-                   cadastrado OU sem estoque". O texto cobre os dois casos sem citar número de estoque *@
+                @* Estado vazio: com o recorte por estoque, catálogo vazio quer dizer "sem produto cadastrado OU sem
+                   estoque". O texto cobre os dois casos sem citar número de estoque.
+                   Alterado: modo compacto, sem a ilustração azul, porque a foto da mercearia já está ao lado *@
                 <partial name="_EmptyState" model='new EmptyState {
-                    Imagem = "~/img/vazio-caixas.svg",
+                    Compacto = true,
                     Titulo = "Nenhum produto à venda agora",
                     Texto = "Quando a loja cadastrar produtos e tiver estoque, eles aparecem aqui.",
                     AcaoTexto = "Entrar", AcaoIcone = "perfil",
@@ -188,27 +166,22 @@
             {
                 @* Lista semântica (ul/li com role=list) para o leitor de tela anunciar "lista com N itens".
                    A linha NÃO é link: não existe tela pública de produto, e um cartão que cai no login
-                   seria promessa falsa — por isso a lista não gera nenhuma parada de Tab *@
-                <ul class="v-produtos" id="listaVitrine" role="list">
+                   seria promessa falsa — por isso a lista não gera nenhuma parada de Tab.
+                   Alterado: saiu a miniatura com as iniciais do produto; a etiqueta de preço é a imagem da linha *@
+                <ul class="v-produtos @(poucosProdutos ? "v-produtos-poucos" : "")" id="listaVitrine" role="list">
                     @foreach (var item in Model.Vitrine)
                     {
+                        @* O data-filtro fica no próprio li, com a tábua (::after) e a etiqueta dentro: a busca esconde
+                           a linha inteira (RF10) *@
                         <li class="v-produto" data-filtro="@item.Nome @item.Tipo">
-                            @* Miniatura de iniciais sobre matiz estável do nome: Produto não tem campo de
-                               imagem, então esta é a regra e não a exceção. Decorativa (aria-hidden no
-                               partial): a informação está no nome ao lado *@
-                            <partial name="_ProdutoThumb" model='new ProdutoThumb { Nome = item.Nome, Tamanho = "thumb-lg" }' />
-                            <div class="v-produto-texto">
-                                <h3 class="v-produto-nome">@item.Nome</h3>
-                                @if (!string.IsNullOrWhiteSpace(item.Tipo))
-                                {
-                                    @* Tipo é string? no contrato: nulo OMITE a linha. Nunca escrever
-                                       "Sem tipo" na página pública (RV7) — é palavra de tela interna *@
-                                    <p class="v-produto-meta">@item.Tipo</p>
-                                }
-                            </div>
-                            @* O preço é a etiqueta amarela da marca — o logo do Sistema é uma etiqueta de
-                               preço, e na vitrine ela vira o preço de cada produto. SÓ formatação:
-                               decimal 18,2 com "C2", sem conversão para double e sem conta no Razor *@
+                            <h3 class="v-produto-nome">@item.Nome</h3>
+                            @if (!string.IsNullOrWhiteSpace(item.Tipo))
+                            {
+                                @* Tipo é string? no contrato: nulo OMITE a linha. Nunca escrever
+                                   "Sem tipo" na página pública (RV7) — é palavra de tela interna *@
+                                <p class="v-produto-meta">@item.Tipo</p>
+                            }
+                            @* SÓ formatação: decimal 18,2 com "C2", sem conversão para double e sem conta no Razor *@
                             <strong class="etiqueta-preco etiqueta-preco-p num">@item.Preco.ToString("C2", pt)</strong>
                         </li>
                     }
@@ -232,53 +205,25 @@
 
     @* ===============================================================================================
        CAPÍTULO 3 · O BALCÃO CONTINUA — a virada do argumento
-       Palco: o armazém da família Mury, com o caderno em cima do balcão. A coluna traz o título em
-       duas linhas e o texto numa FOLHA DE PAPEL com a borda de baixo recortada: é o cupom da loja, o
-       impresso do mundo do assunto. Sem retrato e sem assinatura de pessoa — não há fundador para
-       citar, e inventar um seria inventar prova.
+       Alterado: a foto traz as mãos amarrando a etiqueta e o caderno velho fechado; ao lado, a tela que ficou
+       no lugar dele (a Venda, que antes estava no capítulo 4). Saíram o cupom recortado e o botão "Entrar na
+       minha conta", que repetia o do bloco de cadastro.
        =============================================================================================== *@
-    <section class="v-cap v-historia" aria-labelledby="historia-titulo">
-        <div class="v-palco">
-            <figure class="v-palco-foto">
-                <img src="~/img/vitrine/armazem-mury.jpg" width="1600" height="900" loading="lazy" decoding="async"
-                     alt="Interior de um armazém antigo: prateleiras cheias de garrafas e caixas, um balcão de madeira com balança e o dono sentado à mesa com papéis e um caderno, ao lado de um menino. Fotografia antiga, em preto e branco." />
-                @* A legenda diz o que a foto é. A data vai sem ano de propósito: a própria fonte tem
-                   conflito (1916 no nome do arquivo, "por volta de 1930?" no campo Date do Commons) *@
-                <figcaption>Armazém da família Mury, Nova Friburgo (RJ), começo do século XX — o caderno está em cima do balcão</figcaption>
+    <section class="v-balcao" aria-labelledby="balcao-titulo">
+        <h2 class="v-balcao-titulo" id="balcao-titulo">O balcão continua, <br class="v-quebra-cel" />o caderno não</h2>
+        <div class="v-balcao-grade">
+            <figure class="v-balcao-foto">
+                <img class="v-foto" src="~/img/vitrine/mercearia-etiqueta-caderno.jpg" width="896" height="780" loading="lazy" decoding="async"
+                     alt="Mãos amarram uma etiqueta amarela num pote de café; ao lado, um caderno velho fechado com um elástico." />
             </figure>
-        </div>
 
-        <div class="v-coluna v-historia-coluna">
-            <h2 class="v-display" id="historia-titulo">O balcão continua,<br />o caderno não</h2>
-
-            <div class="v-cupom">
-                <p>Loja é balcão, prateleira e caderno há mais de cem anos. O caderno anotava a venda, o fiado e o que estava para acabar — e era ele que travava tudo quando sumia.</p>
-                <p>O que mudou foi só o caderno. A venda sai no balcão e entra no estoque na mesma hora. O pedido que o cliente faz fica esperando a confirmação de quem administra a loja. O mês fecha sem ninguém somar coluna.</p>
-                <p>O resto é igual: alguém atrás do balcão, alguém na frente, e uma etiqueta com o preço.</p>
-                <p class="v-cupom-fim">Sistema · vendas e estoque</p>
+            <div class="v-balcao-texto">
+                <p class="v-balcao-frase">O caderno anotava o que saiu, o que entrou e o que estava para acabar. Sem ele, a loja parava.</p>
+                <p>Agora o vendedor marca os itens, a conta fecha na hora e o estoque desses produtos baixa junto. Não existe um segundo lugar para anotar depois.</p>
             </div>
-            @* A tira destacável do cupom leva a ação, como o canhoto de um recibo leva o telefone *@
-            <a class="v-cupom-tira" asp-area="Identity" asp-page="/Account/Login">
-                <span>Entrar na minha conta</span>
-                @Html.Raw(Icones.Get("seta"))
-            </a>
-        </div>
-    </section>
 
-    @* ===============================================================================================
-       CAPÍTULO 4 · O QUE O SISTEMA FAZ — divulgação do software
-       Este é o bloco que QUEBRA a divisão e ocupa a largura inteira (a própria direção manda ao menos
-       uma seção romper o split, para a página não virar a mesma tela três vezes).
-       Os três pedaços de interface são HTML de verdade, com as classes reais do app, marcados com
-       data-ui. Dado de exemplo escrito aqui na view: nenhuma consulta nova, nenhum dado do banco,
-       nenhum nome de pessoa, e nenhum número de estoque (a decisão do dono vale para a página toda).
-       =============================================================================================== *@
-    <section class="v-sistema" id="sistema" aria-labelledby="sistema-titulo">
-        <div class="v-sistema-grade">
-            <h2 class="v-display v-sistema-titulo" id="sistema-titulo">O que o Sistema faz</h2>
-
-            @* ---- Etapa 1: a venda no balcão (retrato, colunas 1-4) ---- *@
-            <figure class="v-etapa v-etapa-1">
+            @* Pedaço da interface de verdade, com as classes reais do app (data-ui). Dado de exemplo escrito aqui *@
+            <figure class="v-exemplo">
                 <div class="v-fragmento" data-ui>
                     <div class="v-frag-topo">
                         <span class="v-frag-tela">Venda</span>
@@ -302,29 +247,38 @@
                         </li>
                     </ul>
                     <div class="recibo-total"><span>Total</span><strong>R$ 74,90</strong></div>
-                    @* A régua mostra o estoque dos três produtos caindo junto com a venda. Sem número:
-                       nenhum número de estoque aparece na página pública *@
-                    <div class="v-frag-estoque">
-                        <span class="v-frag-rot">Estoque dos três itens</span>
-                        <span class="regua"><span class="regua-fill" style="width: 62%"></span></span>
-                    </div>
                 </div>
-                <figcaption class="v-etapa-texto">
-                    <h3><span class="v-etapa-ordem">No balcão.</span> O vendedor marca os itens, a conta fecha na hora e o estoque desses produtos baixa junto.</h3>
-                    <p>Não existe um segundo lugar para anotar depois.</p>
-                </figcaption>
+                @* RF4: a página mostra o catálogo real logo acima; o exemplo precisa dizer que é exemplo *@
+                <figcaption>Tela com dados de exemplo.</figcaption>
             </figure>
+        </div>
+    </section>
 
-            @* ---- Etapa 2: o pedido do cliente (quadrado, colunas 6-8) ---- *@
-            <figure class="v-etapa v-etapa-2">
+    @* ===============================================================================================
+       CAPÍTULO 4 · O QUE O SISTEMA FAZ — divulgação do software
+       Três telas de verdade, com dado de exemplo escrito à mão, inclusive o mês: nenhuma consulta, nenhuma
+       propriedade do painel e nenhum número de estoque (a decisão do dono vale para a página toda).
+       =============================================================================================== *@
+    <section class="v-sistema" id="sistema" aria-labelledby="sistema-titulo">
+        <div class="v-sistema-grade">
+            <div class="v-sistema-cab">
+                <h2 class="v-titulo" id="sistema-titulo">O que o Sistema faz</h2>
+                @* RF4: vale para as três telas abaixo. Sem isto, "São Paulo R$ 4.120,00" lê como faturamento da loja *@
+                <p class="v-sistema-nota">Telas com dados de exemplo.</p>
+            </div>
+
+            @* ---- O pedido do cliente. "Confirmar" e "Recusar" são <span>: a cara do botão, fora do Tab ---- *@
+            <figure class="v-feito">
                 <div class="v-fragmento" data-ui>
                     <div class="v-frag-topo">
                         <span class="v-frag-tela">Pedidos</span>
                         <span class="contador contador-aberto">1</span>
                     </div>
                     <div class="v-frag-pedido">
-                        <p class="cell-title">Pedido 128</p>
-                        <p class="cell-sub">3 itens · R$ 74,90</p>
+                        <div>
+                            <p class="cell-title">Pedido 128</p>
+                            <p class="cell-sub">3 itens · R$ 74,90</p>
+                        </div>
                         <span class="pill pill-alerta">Aguardando confirmação</span>
                     </div>
                     <div class="v-frag-acoes">
@@ -332,70 +286,114 @@
                         <span class="btn btn-ghost btn-sm">Recusar</span>
                     </div>
                 </div>
-                <figcaption class="v-etapa-texto">
-                    <h3><span class="v-etapa-ordem">Pelo site.</span> O cliente monta o pedido na conta dele, e o pedido fica esperando.</h3>
-                    <p>Quem administra a loja confirma ou recusa. Só aí ele vira venda e mexe no estoque.</p>
+                <figcaption>
+                    <h3>Pedido pelo site</h3>
+                    <p>O cliente monta o pedido na conta dele, e a loja confirma ou recusa. Só aí ele vira venda e mexe no estoque.</p>
                 </figcaption>
             </figure>
 
-            @* ---- Etapa 3: o desempenho por localidade (paisagem, colunas 8-12) ---- *@
-            <figure class="v-etapa v-etapa-3">
+            @* ---- Novo: o estoque baixo. Só a régua, sem número: nenhum estoque aparece na página pública ---- *@
+            <figure class="v-feito">
                 <div class="v-fragmento" data-ui>
-                    <div class="v-frag-topo">
-                        <span class="v-frag-tela">Desempenho por localidade</span>
-                        <span class="v-frag-rot">Outubro</span>
-                    </div>
-                    <ul class="v-frag-uf">
-                        <li><span>São Paulo</span><span class="regua"><span class="regua-fill" style="width: 100%"></span></span><span class="num">R$ 4.120,00</span></li>
-                        <li><span>Minas Gerais</span><span class="regua"><span class="regua-fill" style="width: 64%"></span></span><span class="num">R$ 2.640,00</span></li>
-                        <li><span>Rio de Janeiro</span><span class="regua"><span class="regua-fill" style="width: 48%"></span></span><span class="num">R$ 1.980,00</span></li>
-                        <li><span>Bahia</span><span class="regua"><span class="regua-fill" style="width: 32%"></span></span><span class="num">R$ 1.310,00</span></li>
+                    <div class="v-frag-topo"><span class="v-frag-tela">Estoque baixo</span></div>
+                    <ul class="v-frag-lista v-frag-nivel">
+                        <li><span>Café moído 500 g</span><span class="regua regua-baixo" aria-hidden="true"><span class="regua-fill" style="width: 34%"></span><span class="regua-marco" style="left: 50%"></span></span></li>
+                        <li><span>Fubá 1 kg</span><span class="regua regua-baixo" aria-hidden="true"><span class="regua-fill" style="width: 46%"></span><span class="regua-marco" style="left: 50%"></span></span></li>
+                        <li><span>Sabão em barra</span><span class="regua regua-baixo" aria-hidden="true"><span class="regua-fill" style="width: 18%"></span><span class="regua-marco" style="left: 50%"></span></span></li>
                     </ul>
                 </div>
-                <figcaption class="v-etapa-texto">
-                    <h3><span class="v-etapa-ordem">No fim do mês.</span> O desempenho sai por estado e por cidade, com o mapa do Brasil pintado pelo que cada UF vendeu.</h3>
-                    <p>E o que está acabando aparece antes de faltar.</p>
+                <figcaption>
+                    <h3>Aviso antes de faltar</h3>
+                    <p>O produto que chega ao mínimo entra sozinho em Estoque baixo.</p>
+                </figcaption>
+            </figure>
+
+            @* ---- O desempenho por localidade ---- *@
+            <figure class="v-feito v-feito-mapa">
+                <div class="v-fragmento v-frag-mapa" data-ui>
+                    <div class="v-frag-topo">
+                        <span class="v-frag-tela">Desempenho por localidade</span>
+                        <span class="v-frag-rot">Vendas de outubro</span>
+                    </div>
+                    <div class="v-frag-mapa-grade">
+                        @* Novo (RF1): o mapa é um arquivo à parte, chamado por <use>, para não somar 50 KB a cada visita.
+                           O viewBox é o mesmo do _MapaBrasil.cshtml. As cores do arquivo apontam para os tokens --mapa-*
+                           da página, então ele acompanha a troca de tema. O ~/ não vale em <use>, por isso Url.Content.
+                           Decorativo: a informação está em texto na lista ao lado *@
+                        <svg class="v-mapa" viewBox="-73.9833 -5.2718 39.1806 39.0157" aria-hidden="true" focusable="false">
+                            <use href="@Url.Content("~/img/vitrine/mapa-brasil.svg")#mapa"></use>
+                        </svg>
+                        <ul class="v-frag-lista v-frag-uf">
+                            <li><span>São Paulo</span><span class="num">R$ 4.120,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 100%"></span></span></li>
+                            <li><span>Minas Gerais</span><span class="num">R$ 2.640,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 64%"></span></span></li>
+                            <li><span>Rio de Janeiro</span><span class="num">R$ 1.980,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 48%"></span></span></li>
+                            <li><span>Bahia</span><span class="num">R$ 1.310,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 32%"></span></span></li>
+                            <li><span>Paraná</span><span class="num">R$ 980,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 24%"></span></span></li>
+                            <li><span>Goiás</span><span class="num">R$ 410,00</span><span class="regua" aria-hidden="true"><span class="regua-fill" style="width: 10%"></span></span></li>
+                        </ul>
+                    </div>
+                </div>
+                <figcaption>
+                    <h3>O mês por estado e por cidade</h3>
+                    <p>O mapa do Brasil sai pintado pelo que cada estado vendeu, sem ninguém somar coluna.</p>
                 </figcaption>
             </figure>
         </div>
     </section>
 
     @* ===============================================================================================
-       CAPÍTULO 5 · ACESSO — uma frase e uma ação, e mais nada
+       CAPÍTULO 5 · CONTA — a etiqueta do logo em tamanho de cartaz
+       Alterado: o bloco era uma frase solta. O amarelo cheio segue a regra da casa ("em aberto, alguém precisa
+       agir"): a conta nova espera a aprovação da loja. A ponta da etiqueta são dois SVGs decorativos (em pé no
+       celular, deitada em tela larga), e o CSS mostra um de cada vez.
        =============================================================================================== *@
-    <section class="v-acesso" aria-labelledby="acesso-titulo">
-        <div class="v-largura v-acesso-grade">
-            <div>
-                @* O título É a frase, no tamanho de frase: este bloco não tem tipo de título por
-                   desenho — o espaço em volta é que faz o trabalho *@
-                <h2 class="v-acesso-frase" id="acesso-titulo">Para comprar, entre na sua conta.</h2>
-                <div class="v-acesso-acoes">
-                    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
-                    <a class="v-entrar" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+    <section class="v-conta" aria-labelledby="conta-titulo">
+        <div class="v-cartaz">
+            <svg class="v-cartaz-ponta" viewBox="0 0 358 112" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M0 112V92Q0 78 13 71L163 5Q179 -2 195 5L345 71Q358 78 358 92V112Z" />
+            </svg>
+            <svg class="v-cartaz-ponta v-cartaz-ponta-lado" viewBox="0 0 172 452" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d="M172 0Q152 0 139 15L8 208Q-4 226 8 244L139 437Q152 452 172 452Z" />
+            </svg>
+            <span class="v-cartaz-furo" aria-hidden="true"></span>
+
+            <div class="v-cartaz-lado">
+                <h2 class="v-titulo" id="conta-titulo">Para comprar, <br />crie a sua conta</h2>
+                <div class="v-acoes">
+                    <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Criar conta</a>
+                    <a class="v-elo" asp-area="Identity" asp-page="/Account/Login">Já tenho conta</a>
                 </div>
             </div>
-            @* O outro lado do bloco não fica vazio: ele responde a única dúvida que trava quem chegou
-               agora — "criei a conta, já posso comprar?". É <ol> de verdade porque a ordem importa;
-               é a regra real do sistema (conta nova nasce Pendente), não promessa *@
-            <ol class="v-acesso-passos">
-                <li>Você cria a conta. Ela nasce sem função: dá para entrar, não dá para comprar.</li>
-                <li>Um administrador da loja libera a compra para você.</li>
-                <li>A partir daí o seu pedido entra na fila da loja, e a loja confirma.</li>
-            </ol>
+            <div class="v-passos">
+                @* <ol> de verdade porque a ordem importa; é a regra real do sistema, não promessa.
+                   RF2: o primeiro passo cita o nome e o CPF. Sem essa etapa (Usuario/Create) não existe solicitação
+                   para o administrador aprovar, e quem parasse na conta ficaria esperando à toa *@
+                <ol role="list">
+                    <li>Você cria a conta com o seu e-mail e completa o cadastro com nome e CPF.</li>
+                    <li>Um administrador da loja aprova o cadastro.</li>
+                    <li>Seu pedido entra na fila, e a loja confirma.</li>
+                </ol>
+                @* HF-021: ADM e Vendedor não nascem por aqui *@
+                <p>Quem trabalha na loja recebe o acesso de um administrador e não se cadastra por aqui.</p>
+            </div>
         </div>
     </section>
 </main>
 
 @* ===================================================================================================
-   RODAPÉ — a marca atravessando a última fotografia
-   A foto é o rodapé: sem painel, sem caixa, sem faixa de cor separando. O miolo da imagem é o
-   letreiro pintado; o texto só encosta em cima e embaixo, onde o véu segura o contraste.
+   RODAPÉ — a loja à noite e a marca
+   Alterado: a foto fica limpa, sem texto por cima; links, marca e crédito vão abaixo dela.
+   A marca ✦ no canto da foto larga é do gerador de imagens e fica como está: não cobrir nem apagar (RF9).
    =================================================================================================== *@
 <footer class="v-rodape" aria-labelledby="rodape-marca">
-    <img class="v-rodape-foto" src="~/img/vitrine/rua-da-quitanda.jpg" width="1500" height="844" loading="lazy" decoding="async"
-         alt="Rua estreita com uma fileira de lojas de portas fechadas e um letreiro pintado sobre a sacada. Fotografia antiga, em preto e branco." />
+    <picture class="v-rodape-foto">
+        <source media="(max-width: 699.98px)" srcset="~/img/vitrine/mercearia-fachada-noite-cel.jpg" width="770" height="768" />
+        <img class="v-foto" src="~/img/vitrine/mercearia-fachada-noite.jpg" width="1376" height="768" loading="lazy" decoding="async"
+             alt="Fachada de uma mercearia ao anoitecer, com a luz acesa dentro, a porta de enrolar meio fechada e uma bicicleta encostada na parede." />
+    </picture>
+
     <div class="v-rodape-corpo">
-        <div class="v-rodape-topo">
+        <div class="v-rodape-linha">
             <nav class="v-rodape-links" aria-label="Rodapé">
                 @* aria-current="page": este link aponta para a página em que o visitante já está *@
                 <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="page">Produtos</a>
@@ -408,31 +406,33 @@
                     <a href="mailto:@emailVendas">@emailVendas</a>
                 }
             </nav>
-            <p class="v-rodape-oque">Vendas, compras e estoque para loja de balcão.</p>
+            <p>Vendas, compras e estoque para loja de balcão.</p>
         </div>
 
-        @* A marca fecha a página em toda a largura. É h2 porque o rodapé é uma seção com texto e
-           precisa de um título — e o título natural do fecho é o nome *@
-        <h2 class="v-rodape-marca" id="rodape-marca">sistema</h2>
-        <p class="v-rodape-ano">
-            © @DateTime.Today.Year Sistema
-            @if (mostrarPrivacidade)
-            {
-                <text>· <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a></text>
-            }
-        </p>
-        @* Crédito das fotos: obrigatório para imagem de acervo, mesmo em domínio público. A
-           procedência completa (fonte, URL, licença, data e recorte) está em
-           wwwroot/img/vitrine/README.md *@
-        <p class="v-creditos">
-            Fotografias em domínio público, via Wikimedia Commons:
-            <a href="https://commons.wikimedia.org/wiki/File:Rua_da_Carioca,_com_destaque_para_a_Loja_de_cal%C3%A7ados_Casa_Atlas,_Acervo_do_Instituto_Moreira_Salles.jpg" rel="noopener">Rua da Carioca</a>,
-            acervo do Instituto Moreira Salles;
-            <a href="https://commons.wikimedia.org/wiki/File:Tendinha_Armaz%C3%A9m_Secos_e_Molhados_na_Mangueira.jpg" rel="noopener">Tendinha da Mangueira</a>,
-            de Raymundo de Castro;
-            <a href="https://commons.wikimedia.org/wiki/File:Armaz%C3%A9m_da_Fam%C3%ADlia_Mury_em_1916_-_Nova_Friburgo.jpg" rel="noopener">Armazém da família Mury</a>;
-            <a href="https://commons.wikimedia.org/wiki/File:Rua_da_Quitanda_-_3.jpg" rel="noopener">Rua da Quitanda</a>,
-            Núcleo de digitalização / IMS.
-        </p>
+        @* A marca fecha a página de margem a margem. É h2 porque o rodapé é uma seção com texto e precisa de um
+           título. O desenho é o do wwwroot/img/logo.svg, com as cores por classe *@
+        <div class="v-rodape-marca-caixa">
+            <h2 class="v-rodape-marca" id="rodape-marca">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path class="logo-tag" d="M1.8 12 7.4 5.2c.45-.5 1.05-.8 1.7-.8H19.6a2.4 2.4 0 0 1 2.4 2.4v10.4a2.4 2.4 0 0 1-2.4 2.4H9.1c-.65 0-1.25-.3-1.7-.8L1.8 12Z" />
+                    <circle class="logo-furo" cx="8.3" cy="12" r="2.65" />
+                    <path class="logo-linhas" d="M12.4 9.8h5.6M12.4 14.2h3.8" />
+                </svg>
+                <span>sistema</span>
+            </h2>
+        </div>
+
+        <div class="v-rodape-linha v-rodape-miudo">
+            <p>
+                © @DateTime.Today.Year Sistema
+                @if (mostrarPrivacidade)
+                {
+                    <text>· <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a></text>
+                }
+            </p>
+            @* Créditos obrigatórios (RF9 e RF1). O das fotos de acervo saiu porque elas não estão mais na página; a
+               procedência de cada arquivo está em wwwroot/img/vitrine/README.md *@
+            <p>Imagens ilustrativas geradas com IA. Traçado do mapa: IBGE.</p>
+        </div>
     </div>
 </footer>
