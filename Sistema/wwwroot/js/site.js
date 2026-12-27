@@ -306,6 +306,56 @@
     });
 
     // ---------------------------------------------------------------
+    // Novo (HF-019): "Copiar" da tela da senha provisória. data-copiar traz só os ids dos elementos; o texto é lido no clique
+    // e fica numa variável local. A senha nunca vai para data-*, value, armazenamento do navegador, console ou aviso.
+    // Três caminhos: navigator.clipboard (só existe em https ou localhost); o evento "copy", que funciona também em
+    // http://192.168...; e, se nada funcionar, a senha fica selecionada e o aviso diz o que fazer.
+    // Sem JS os botões continuam escondidos (hidden), e um toque na senha a seleciona inteira (user-select: all)
+    // ---------------------------------------------------------------
+    $$("[data-copiar]").forEach(function (botao) {
+        var alvos = botao.getAttribute("data-copiar").split(" ").map(function (id) { return document.getElementById(id); });
+        if (alvos.indexOf(null) !== -1) return;
+        var ultimo = alvos[alvos.length - 1];
+        botao.hidden = false;
+
+        // Um alvo: só o valor. Dois: "Rótulo: valor" em linhas, com o rótulo do <dt> que vem antes
+        function lerTexto() {
+            if (alvos.length === 1) return ultimo.textContent.trim();
+            return alvos.map(function (el) { return el.previousElementSibling.textContent.trim() + ": " + el.textContent.trim(); }).join("\n");
+        }
+        function selecionar(el) {
+            var faixa = document.createRange(), selecao = window.getSelection();
+            faixa.selectNodeContents(el);
+            selecao.removeAllRanges();
+            selecao.addRange(faixa);
+        }
+        function copiarPeloEvento(texto) {
+            var gravou = false;
+            var aoCopiar = function (e) { e.clipboardData.setData("text/plain", texto); e.preventDefault(); gravou = true; };
+            selecionar(ultimo); // o navegador só dispara "copy" com algo selecionado
+            document.addEventListener("copy", aoCopiar);
+            try { gravou = document.execCommand("copy") && gravou; } catch (e) { gravou = false; }
+            document.removeEventListener("copy", aoCopiar);
+            if (gravou) window.getSelection().removeAllRanges();
+            return gravou;
+        }
+        function avisar(copiou) {
+            if (copiou) { mostrarToast("sucesso", "Copiado", "Agora cole na conversa com a pessoa."); return; }
+            selecionar(ultimo);
+            mostrarToast("aviso", "Não deu para copiar", "A senha ficou selecionada. Use Ctrl+C ou, no celular, toque em Copiar.");
+        }
+
+        botao.addEventListener("click", function () {
+            var texto = lerTexto();
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(texto).then(function () { avisar(true); }, function () { avisar(copiarPeloEvento(texto)); });
+            } else {
+                avisar(copiarPeloEvento(texto));
+            }
+        });
+    });
+
+    // ---------------------------------------------------------------
     // Novo (direção D, RD8): motivos rápidos da recusa (Pedido/Index) e contador "N de 300".
     // Sem JS o grupo continua escondido (hidden) e a dica fica estática. O campo é achado pelo próprio form (não por id),
     // o texto vem do data-motivo-texto (sem innerHTML), é cortado no maxLength (o maxlength não limita valor posto por
@@ -331,14 +381,41 @@
     });
 
     // ---------------------------------------------------------------
+    // Corrigido (HF-019): o primeiro clique no botão se perdia depois de um erro do servidor. O erro só sumia ao sair do
+    // campo, e o botão subia no meio do clique. Agora o campo marcado com erro é conferido de novo enquanto a pessoa digita.
+    // Só age em formulário que já tem o validador do jQuery, e com as regras que ele já usa
+    // ---------------------------------------------------------------
+    document.addEventListener("input", function (e) {
+        var campo = e.target, jq = window.jQuery;
+        if (!campo.form || !campo.classList.contains("input-validation-error")) return;
+        if (jq && jq.fn.valid && jq.data(campo.form, "validator")) jq(campo).valid();
+    });
+
+    // ---------------------------------------------------------------
     // Spinner no botão de envio. Espera a validação do jQuery decidir:
     // se ela cancelou o envio (defaultPrevented), o botão não fica carregando
+    // Corrigido (QA R2-01 e R2-02): um formulário por vez. O CSS só segura o mouse; com Enter repetido ou segurado, o mesmo
+    // formulário era enviado várias vezes (venda em dobro, senha provisória perdida). Agora o segundo envio é cancelado
+    // enquanto o primeiro não termina. O botão não é desligado (disabled): o foco e o name/value dele continuam.
+    // - validação do navegador: nem chega aqui. Validação do jQuery: chega já cancelada, e o formulário não trava;
+    // - data-sem-spinner (baixar os dados não troca de página): destrava 2s depois do último Enter
     // ---------------------------------------------------------------
+    var emEnvio = new Map(); // formulário em andamento → timer que o destrava (nulo = só ao trocar de página)
     document.addEventListener("submit", function (e) {
         var form = e.target;
-        if (form.hasAttribute("data-sem-spinner")) return;
+        if (e.defaultPrevented) return;
+        var repetido = emEnvio.has(form);
+        if (repetido) e.preventDefault();
+        if (form.hasAttribute("data-sem-spinner")) {
+            clearTimeout(emEnvio.get(form));
+            emEnvio.set(form, setTimeout(function () { emEnvio.delete(form); }, 2000));
+            return;
+        }
+        if (repetido) return;
+        emEnvio.set(form, null);
         setTimeout(function () {
-            if (e.defaultPrevented) return;
+            // Cancelado por outro código depois deste: destrava
+            if (e.defaultPrevented) { emEnvio.delete(form); return; }
             var botao = e.submitter || $("button[type=submit], button:not([type])", form);
             if (!botao) return;
             // Mantém a largura para o botão não "encolher" ao esconder o texto
@@ -347,8 +424,9 @@
             botao.setAttribute("aria-busy", "true");
         }, 0);
     });
-    // Ao voltar pelo histórico (bfcache), tira o spinner que ficou
+    // Ao voltar pelo histórico (bfcache), tira o spinner que ficou e destrava os formulários
     window.addEventListener("pageshow", function () {
+        emEnvio.clear();
         $$(".btn.is-loading").forEach(function (b) { b.classList.remove("is-loading"); b.removeAttribute("aria-busy"); });
     });
 
